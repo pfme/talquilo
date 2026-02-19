@@ -1,8 +1,3 @@
-# docker-compose.yml — T-ALQUILO (FastAPI + Nginx + PostgreSQL)
-# Integrado con Nginx Proxy Manager (red compartida)
-
-version: "3.9"
-
 services:
   db:
     image: postgres:16
@@ -13,7 +8,6 @@ services:
       POSTGRES_PASSWORD: talquilo2025
       POSTGRES_DB: talquilo_db
     volumes:
-      - ./database/init:/docker-entrypoint-initdb.d
       - pgdata:/var/lib/postgresql/data
     networks:
       - talquilo_net
@@ -27,18 +21,12 @@ services:
     build: ./backend
     container_name: talquilo_backend
     restart: always
-    
-    # --- INICIO DEL CAMBIO ---
-    # Pasamos las variables una por una,
-    # ya que la aplicación ignora DATABASE_URL.
     environment:
       POSTGRES_USER: "talquilo"
       POSTGRES_PASSWORD: "talquilo2025"
       POSTGRES_DB: "talquilo_db"
       POSTGRES_HOST: "db"
       POSTGRES_PORT: "5432"
-    # --- FIN DEL CAMBIO ---
-
     depends_on:
       db:
         condition: service_healthy
@@ -48,18 +36,21 @@ services:
       - talquilo_net
     ports:
       - "18080:8080"
-    # El CMD ya está en tu Dockerfile, no se necesita aquí.
 
   frontend:
-    image: nginx:alpine
+    build: ./frontend
     container_name: talquilo_frontend
     restart: always
     volumes:
-      - ./frontend:/usr/share/nginx/html:ro
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - NEXT_PUBLIC_API_URL=http://172.15.16.89:18080
+      - WATCHPACK_POLLING=true
     networks:
       - talquilo_net
     ports:
-      - "18081:80"
+      - "18081:3000"
 
 volumes:
   pgdata:
