@@ -1,0 +1,69 @@
+# docker-compose.yml — T-ALQUILO (FastAPI + Nginx + PostgreSQL)
+# Integrado con Nginx Proxy Manager (red compartida)
+
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16
+    container_name: talquilo_db
+    restart: always
+    environment:
+      POSTGRES_USER: talquilo
+      POSTGRES_PASSWORD: talquilo2025
+      POSTGRES_DB: talquilo_db
+    volumes:
+      - ./database/init:/docker-entrypoint-initdb.d
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - talquilo_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U talquilo -d talquilo_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: talquilo_backend
+    restart: always
+    
+    # --- INICIO DEL CAMBIO ---
+    # Pasamos las variables una por una,
+    # ya que la aplicación ignora DATABASE_URL.
+    environment:
+      POSTGRES_USER: "talquilo"
+      POSTGRES_PASSWORD: "talquilo2025"
+      POSTGRES_DB: "talquilo_db"
+      POSTGRES_HOST: "db"
+      POSTGRES_PORT: "5432"
+    # --- FIN DEL CAMBIO ---
+
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+    networks:
+      - talquilo_net
+    ports:
+      - "18080:8080"
+    # El CMD ya está en tu Dockerfile, no se necesita aquí.
+
+  frontend:
+    image: nginx:alpine
+    container_name: talquilo_frontend
+    restart: always
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    networks:
+      - talquilo_net
+    ports:
+      - "18081:80"
+
+volumes:
+  pgdata:
+
+networks:
+  talquilo_net:
+    driver: bridge

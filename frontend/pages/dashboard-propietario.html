@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
+    <title>Dashboard Propietario - T-ALQUILO</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #E84265;
+            --primary-dark: #C73557;
+            --secondary-color: #2C3E50;
+            --sidebar-width: 260px;
+            --header-height: 70px;
+            --bg-color: #F4F6F9;
+            --text-color: #333;
+            --border-color: #E0E0E0;
+            --success: #2ECC71;
+            --warning: #F1C40F;
+            --danger: #E74C3C;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: white;
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            padding: 0 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-brand h2 {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-menu {
+            padding: 1.5rem 0;
+            flex: 1;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem 1.5rem;
+            color: var(--secondary-color);
+            text-decoration: none;
+            transition: 0.3s;
+            gap: 12px;
+            font-weight: 500;
+        }
+
+        .menu-item:hover,
+        .menu-item.active {
+            background: rgba(232, 66, 101, 0.1);
+            color: var(--primary-color);
+            border-right: 4px solid var(--primary-color);
+        }
+
+        .menu-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .user-profile {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--secondary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .top-header {
+            height: var(--header-height);
+            background: white;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 99;
+        }
+
+        .page-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        /* Dashboard Content */
+        .dashboard-container {
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+        }
+
+        .stat-info h3 {
+            font-size: 2rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .stat-info p {
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* Properties Table */
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--secondary-color);
+            background: #F8F9FA;
+        }
+
+        .status-badge {
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: rgba(46, 204, 113, 0.1);
+            color: var(--success);
+        }
+
+        .status-paused {
+            background: rgba(241, 196, 15, 0.1);
+            color: var(--warning);
+        }
+
+        .action-btn {
+            padding: 0.4rem;
+            color: var(--secondary-color);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .action-btn:hover {
+            color: var(--primary-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <h2><i class="fas fa-home"></i> T-ALQUILO</h2>
+        </div>
+
+        <nav class="sidebar-menu">
+            <a href="#" class="menu-item active" onclick="showSection('dashboard')">
+                <i class="fas fa-chart-line"></i> Dashboard
+            </a>
+            <a href="#" class="menu-item" onclick="showSection('properties')">
+                <i class="fas fa-building"></i> Mis Propiedades
+            </a>
+            <a href="#" class="menu-item" onclick="showSection('bookings')">
+                <i class="fas fa-calendar-check"></i> Reservas
+            </a>
+            <a href="#" class="menu-item" onclick="showSection('messages')">
+                <i class="fas fa-envelope"></i> Mensajes
+            </a>
+            <a href="#" class="menu-item" onclick="showSection('settings')">
+                <i class="fas fa-cog"></i> Configuración
+            </a>
+        </nav>
+
+        <div class="user-profile">
+            <div class="user-avatar" id="userInitial">U</div>
+            <div class="user-info">
+                <h4 id="userName">Cargando...</h4>
+                <p style="font-size: 0.8rem; opacity: 0.7;">Propietario</p>
+            </div>
+            <a href="#" onclick="logout()" style="margin-left: auto; color: var(--danger);">
+                <i class="fas fa-sign-out-alt"></i>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="top-header">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <button id="sidebarToggle" class="btn btn-primary" style="display: none; padding: 0.5rem;">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="page-title" id="pageTitle">Dashboard General</h1>
+            </div>
+            <div class="header-actions">
+                <a href="/pages/publicar.html" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Publicar Propiedad
+                </a>
+            </div>
+        </header>
+
+        <div class="dashboard-container" id="contentArea">
+            <!-- Stats Row -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: var(--primary-color);">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalProperties">0</h3>
+                        <p>Propiedades Activas</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: var(--success);">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>0</h3>
+                        <p>Reservas este mes</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: var(--warning);">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>0.0</h3>
+                        <p>Calificación Promedio</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #3498DB;">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalViews">0</h3>
+                        <p>Vistas Totales</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Properties -->
+            <div id="propertiesSection" class="card">
+                <div class="card-header">
+                    <h3>Mis Publicaciones Recientes</h3>
+                    <a href="#" onclick="showSection('properties')"
+                        style="color: var(--primary-color); text-decoration: none;">Ver todas</a>
+                </div>
+                <div class="table-responsive">
+                    <table id="propertiesTable">
+                        <thead>
+                            <tr>
+                                <th>Propiedad</th>
+                                <th>Categoría</th>
+                                <th>Precio</th>
+                                <th>Estado</th>
+                                <th>Vistas</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="propertiesBody">
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: 2rem;">
+                                    <i class="fas fa-spinner fa-spin"></i> Cargando propiedades...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Bookings Section -->
+            <div id="bookingsSection" class="card" style="display: none;">
+                <div class="card-header">
+                    <h3>Solicitudes de Reserva</h3>
+                </div>
+                <div class="table-responsive">
+                    <table id="bookingsTable">
+                        <thead>
+                            <tr>
+                                <th>Propiedad</th>
+                                <th>Inquilino</th>
+                                <th>Fechas</th>
+                                <th>Total</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookingsBody">
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: 2rem;">
+                                    <i class="fas fa-spinner fa-spin"></i> Cargando reservas...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Chart Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Rendimiento Semanal</h3>
+                </div>
+                <div style="height: 300px;">
+                    <canvas id="weeklyStatsChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // ==========================================
+        // CONFIGURACIÓN & ESTADO
+        // ==========================================
+        const API_URL = 'https://api.talquilo.lat';
+const token = localStorage.getItem("access_token");
+        let currentUser = null;
+        let myProperties = [];
+
+        // ==========================================
+        // INICIALIZACIÓN
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Verificar autenticación
+            const token = localStorage.getItem('token');
+            // Mock de usuario para desarrollo si no hay token
+            /*
+            if (!token) {
+                window.location.href = '/pages/login.html';
+                return;
+            }
+            */
+
+            // Simular carga de usuario por ahora si no hay backend activo
+            currentUser = {
+                full_name: 'Usuario Demo',
+                email: 'demo@talquilo.lat'
+            };
+            updateUserInfo();
+            loadProperties();
+            initCharts();
+        });
+
+        // ==========================================
+        // FUNCIONES DE UI
+        // ==========================================
+        function updateUserInfo() {
+            document.getElementById('userName').textContent = currentUser.full_name;
+            document.getElementById('userInitial').textContent = currentUser.full_name.charAt(0).toUpperCase();
+        }
+
+        async function loadProperties() {
+            try {
+                fetch(`${API_URL}/api/properties/my-properties`, { headers: { "Authorization": `Bearer ${token}` } })
+                // Simulación de datos
+                const mockProperties = [
+                    {
+                        id: 1,
+                        titulo: "Departamento en Equipetrol",
+                        tipo: "hospedaje",
+                        precio_mes: 3500,
+                        estado: "publicado",
+                        vistas: 450,
+                        imagen: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267"
+                    },
+                    {
+                        id: 2,
+                        titulo: "Cancha de Fútbol 5",
+                        tipo: "cancha",
+                        precio_hora: 120,
+                        estado: "publicado",
+                        vistas: 120,
+                        imagen: "https://images.unsplash.com/photo-1529900748604-07564a03e7a6"
+                    }
+                ];
+
+                myProperties = mockProperties;
+                renderPropertiesTable();
+                updateStats();
+
+            } catch (error) {
+                console.error('Error cargando propiedades:', error);
+            }
+        }
+
+        function renderPropertiesTable() {
+            const tbody = document.getElementById('propertiesBody');
+
+            if (myProperties.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 3rem;">
+                            <div style="color: var(--secondary-color); opacity: 0.5; font-size: 3rem; margin-bottom: 1rem;">
+                                <i class="fas fa-home"></i>
+                            </div>
+                            <h3>Aún no tienes propiedades publicadas</h3>
+                            <a href="/pages/publicar.html" class="btn btn-primary" style="display: inline-flex; margin-top: 1rem;">
+                                Publicar mi primera propiedad
+                            </a>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = myProperties.map(prop => `
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <img src="${prop.imagen}" style="width: 50px; height: 50px; border-radius: 8px; object-fit: cover;">
+                            <span style="font-weight: 500;">${prop.titulo}</span>
+                        </div>
+                    </td>
+                    <td>${formatCategory(prop.tipo)}</td>
+                    <td>${formatPrice(prop)}</td>
+                    <td>
+                        <span class="status-badge ${prop.estado === 'publicado' ? 'status-active' : 'status-paused'}">
+                            ${prop.estado === 'publicado' ? 'Activo' : 'Pausado'}
+                        </span>
+                    </td>
+                    <td>${prop.vistas}</td>
+                    <td>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <a href="editar-propiedad.html?id=${prop.id}" class="action-btn" title="Editar"><i class="fas fa-edit"></i></a>
+                            <button class="action-btn" title="Pausar"><i class="fas fa-pause"></i></button>
+                            <button class="action-btn" title="Eliminar" style="color: var(--danger);"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateStats() {
+            document.getElementById('totalProperties').textContent = myProperties.length;
+            const views = myProperties.reduce((sum, p) => sum + (p.vistas || 0), 0);
+            document.getElementById('totalViews').textContent = views;
+        }
+
+        function formatCategory(cat) {
+            const map = {
+                'hospedaje': 'Hospedaje',
+                'cancha': 'Deporte',
+                'oficina': 'Oficina/Cowork'
+            };
+            return map[cat] || cat;
+        }
+
+        function formatPrice(prop) {
+            if (prop.precio_mes) return `Bs ${prop.precio_mes}/mes`;
+            if (prop.precio_hora) return `Bs ${prop.precio_hora}/hora`;
+            return 'Consultar';
+        }
+
+        // ==========================================
+        // CHARTS
+        // ==========================================
+        function initCharts() {
+            const ctx = document.getElementById('weeklyStatsChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+                    datasets: [{
+                        label: 'Vistas de Propiedades',
+                        data: [12, 19, 3, 5, 2, 3, 15],
+                        borderColor: '#E84265',
+                        tension: 0.4,
+                        fill: true,
+                        backgroundColor: 'rgba(232, 66, 101, 0.1)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        // ==========================================
+        // NAVEGACIÓN
+        // ==========================================
+        // ... existing functions ...
+        async function loadBookings() {
+            try {
+                const token = sessionStorage.getItem('access_token');
+                const response = await fetch(`${API_URL}/api/bookings/owner/requests`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (!response.ok) throw new Error('Error cargando reservas');
+                const bookings = await response.json();
+                renderBookingsTable(bookings);
+            } catch (error) {
+                console.error(error);
+                document.getElementById('bookingsBody').innerHTML = `<tr><td colspan="6">Error al cargar</td></tr>`;
+            }
+        }
+
+        function renderBookingsTable(bookings) {
+            const tbody = document.getElementById('bookingsBody');
+            if (bookings.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 2rem;">No hay solicitudes pendientes.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = bookings.map(booking => `
+                <tr>
+                    <td>${booking.property ? booking.property.titulo : 'Propiedad #' + booking.property_id}</td>
+                    <td>${booking.user ? booking.user.full_name : 'Usuario #' + booking.user_id}</td>
+                    <td>${new Date(booking.start_date).toLocaleDateString()} - ${new Date(booking.end_date).toLocaleDateString()}</td>
+                    <td>Bs ${booking.total_price.toFixed(0)}</td>
+                    <td><span class="status-badge status-${booking.status}">${booking.status}</span></td>
+                    <td>
+                        ${booking.status === 'pending' ? `
+                        <button class="action-btn" onclick="handleBookingAction(${booking.id}, 'confirmed')" style="color: var(--success);" title="Aceptar"><i class="fas fa-check"></i></button>
+                        <button class="action-btn" onclick="handleBookingAction(${booking.id}, 'cancelled')" style="color: var(--danger);" title="Rechazar"><i class="fas fa-times"></i></button>
+                        ` : ''}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function handleBookingAction(id, newStatus) {
+            if (!confirm(`¿Estás seguro de cambiar el estado a ${newStatus}?`)) return;
+
+            try {
+                const token = sessionStorage.getItem('access_token');
+                const response = await fetch(`${API_URL}/api/bookings/${id}/status`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ status: newStatus })
+                });
+
+                if (!response.ok) throw new Error('Error al actualizar reserva');
+
+                alert('Estado actualizado correctamente');
+                loadBookings(); // Recargar tabla
+            } catch (error) {
+                console.error(error);
+                alert('Hubo un error al actualizar el estado.');
+            }
+        }
+
+        function showSection(sectionId) {
+            // Update Menu
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+            // Find the link that called this (or approximate)
+            // ... simple toggle logic ...
+
+            // Hide all sections
+            document.getElementById('propertiesSection').style.display = 'none';
+            document.getElementById('bookingsSection').style.display = 'none';
+            document.querySelector('.stats-grid').style.display = 'grid'; // Always show stats for now or toggle?
+
+            if (sectionId === 'dashboard') {
+                document.getElementById('propertiesSection').style.display = 'block';
+                document.querySelector('.stats-grid').style.display = 'grid';
+                document.getElementById('pageTitle').textContent = 'Dashboard General';
+            } else if (sectionId === 'properties') {
+                document.getElementById('propertiesSection').style.display = 'block';
+                document.querySelector('.stats-grid').style.display = 'none';
+                document.getElementById('pageTitle').textContent = 'Mis Propiedades';
+            } else if (sectionId === 'bookings') {
+                document.getElementById('bookingsSection').style.display = 'block';
+                document.querySelector('.stats-grid').style.display = 'none';
+                document.getElementById('pageTitle').textContent = 'Gestión de Reservas';
+                loadBookings();
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = '/';
+        }
+
+        // Mobile toggle
+        const toggleBtn = document.getElementById('sidebarToggle');
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', () => {
+                document.getElementById('sidebar').classList.toggle('active');
+            });
+        }
+    </script>
+</body>
+
+</html>

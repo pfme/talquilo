@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Subir Imágenes</title>
+    <style>
+        .dropzone {
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .dropzone:hover { border-color: #007bff; background: #f8f9fa; }
+        .dropzone.dragover { border-color: #28a745; background: #e8f5e9; }
+        .preview-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem; margin-top: 1rem; }
+        .preview-item { position: relative; }
+        .preview-item img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; }
+        .preview-item button { position: absolute; top: 5px; right: 5px; background: red; color: white; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Subir Imágenes de Propiedad</h1>
+    
+    <div class="dropzone" id="dropzone">
+        <p>📤 Arrastra imágenes aquí o click para seleccionar</p>
+        <input type="file" id="fileInput" multiple accept="image/*" style="display:none">
+    </div>
+    
+    <div class="preview-container" id="previewContainer"></div>
+    
+    <button id="uploadBtn" style="margin-top:20px; padding:10px 20px;">Subir Todas</button>
+    
+    <script>
+        const API_URL = window.location.origin;
+        const token = localStorage.getItem('access_token');
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('fileInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const uploadBtn = document.getElementById('uploadBtn');
+        let selectedFiles = [];
+        
+        dropzone.addEventListener('click', () => fileInput.click());
+        
+        dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.classList.add('dragover');
+        });
+        
+        dropzone.addEventListener('dragleave', () => {
+            dropzone.classList.remove('dragover');
+        });
+        
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+        
+        function handleFiles(files) {
+            Array.from(files).forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    selectedFiles.push(file);
+                    showPreview(file);
+                }
+            });
+        }
+        
+        function showPreview(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const div = document.createElement('div');
+                div.className = 'preview-item';
+                div.innerHTML = \`
+                    <img src="\${e.target.result}" alt="Preview">
+                    <button onclick="removeFile('\${file.name}')">×</button>
+                \`;
+                previewContainer.appendChild(div);
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        window.removeFile = function(filename) {
+            selectedFiles = selectedFiles.filter(f => f.name !== filename);
+            // Refresh previews
+            previewContainer.innerHTML = '';
+            selectedFiles.forEach(showPreview);
+        };
+        
+        uploadBtn.addEventListener('click', async () => {
+            if (selectedFiles.length === 0) {
+                alert('Selecciona al menos una imagen');
+                return;
+            }
+            
+            uploadBtn.textContent = 'Subiendo...';
+            uploadBtn.disabled = true;
+            
+            const uploadedUrls = [];
+            
+            for (const file of selectedFiles) {
+                const formData = new FormData();
+                formData.append('file', file);
+                
+                try {
+                    const response = await fetch(\`\${API_URL}/api/uploads/\`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': \`Bearer \${token}\`
+                        },
+                        body: formData
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        uploadedUrls.push(data.url);
+                        console.log('Subida:', data.url);
+                    }
+                } catch (error) {
+                    console.error('Error subiendo:', error);
+                }
+            }
+            
+            alert(\`\${uploadedUrls.length} imágenes subidas exitosamente\`);
+            console.log('URLs:', uploadedUrls);
+            
+            // Guardar en localStorage para usar en registro
+            localStorage.setItem('uploaded_images', JSON.stringify(uploadedUrls));
+            
+            uploadBtn.textContent = 'Subir Todas';
+            uploadBtn.disabled = false;
+        });
+    </script>
+</body>
+</html>

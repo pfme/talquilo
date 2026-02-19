@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - T-ALQUILO</title>
+    
+    <style>
+        :root {
+            --primary-color: #E84265;
+            --primary-dark: #C73557;
+            --primary-light: #FF5A7E;
+            --secondary-color: #2C3E50;
+            --accent-color: #3498DB;
+            --light-bg: #F8F9FA;
+            --dark-text: #2C3E50;
+            --gray-text: #7F8C8D;
+            --border-color: #E0E6ED;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+            --shadow-md: 0 5px 20px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 40px rgba(0,0,0,0.15);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--border-color);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Layout */
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 1rem 2rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .nav-menu {
+            list-style: none;
+            margin-top: 2rem;
+            flex-grow: 1;
+        }
+
+        .nav-item a {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.8rem 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.7);
+            transition: var(--transition);
+        }
+
+        .nav-item a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .nav-item a.active {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+        }
+
+        .sidebar-footer {
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .header-title {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 600;
+        }
+
+        .user-email {
+            font-size: 0.85rem;
+            color: var(--gray-text);
+        }
+
+        /* Cards */
+        .card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Welcome Card */
+        .welcome-card {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+        }
+
+        .welcome-card h2 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-card p {
+            opacity: 0.9;
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            color: var(--gray-text);
+            margin-top: 0.5rem;
+        }
+
+        /* Booking List */
+        .booking-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .booking-item {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+
+        .booking-item-img {
+            width: 100px;
+            height: 80px;
+            border-radius: 6px;
+            object-fit: cover;
+            background: var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .booking-item-details {
+            flex-grow: 1;
+        }
+
+        .booking-item-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .booking-item-info {
+            font-size: 0.9rem;
+            color: var(--gray-text);
+        }
+
+        /* Mobile Menu */
+        .mobile-menu-toggle {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: var(--secondary-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                height: 100%;
+                z-index: 1000;
+                transform: translateX(-100%);
+                box-shadow: var(--shadow-lg);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                padding: 1.5rem;
+            }
+
+            .mobile-menu-toggle {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <div class="dashboard-layout" style="display: none;" id="dashboardLayout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <svg width="35" height="35" viewBox="0 0 100 100">
+                    <rect x="20" y="30" width="60" height="50" rx="10" fill="white"/>
+                    <rect x="35" y="15" width="30" height="20" rx="5" fill="white"/>
+                    <rect x="40" y="45" width="20" height="20" rx="3" fill="#2C3E50"/>
+                </svg>
+                <span class="logo-text">T-ALQUILO</span>
+            </div>
+
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="/pages/dashboard-inquilino.html" class="active"><span>🏠</span> Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/pages/mis-reservas.html"><span>📅</span> Mis Reservas</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/pages/favoritos.html"><span>❤️</span> Favoritos</a>
+                </li>
+                <li class="nav-item">
+                    <a href="../index.html"><span>🔍</span> Buscar Propiedades</a>
+                </li>
+                <li class="nav-item">
+                    <a href="perfil.html"><span>👤</span> Mi Perfil</a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="/pages/configuracion.html"><span>⚙️</span> Configuración</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" id="logoutBtn"><span>🚪</span> Cerrar Sesión</a>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="content-header">
+                <div>
+                    <button class="mobile-menu-toggle" id="menuToggle">☰</button>
+                    <h1 class="header-title">Bienvenido, <span id="userFirstName">Usuario</span>!</h1>
+                </div>
+                <div class="user-profile">
+                    <div class="user-info">
+                        <div class="user-name" id="userFullName">Cargando...</div>
+                        <div class="user-email" id="userEmail">email@ejemplo.com</div>
+                    </div>
+                    <div class="user-avatar" id="userInitials">U</div>
+                </div>
+            </header>
+
+            <!-- Welcome Card -->
+            <div class="card welcome-card">
+                <h2>¡Hola de nuevo!</h2>
+                <p>Encuentra tu próximo espacio ideal en T-ALQUILO</p>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">0</div>
+                    <div class="stat-label">Reservas Activas</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">0</div>
+                    <div class="stat-label">Favoritos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">0</div>
+                    <div class="stat-label">Reseñas</div>
+                </div>
+            </div>
+
+            <!-- Próximas Reservas -->
+            <section>
+                <div class="card">
+                    <h2 class="card-title">📅 Próximas Reservas</h2>
+                    <div class="booking-list">
+                        <p style="text-align: center; color: var(--gray-text); padding: 2rem;">
+                            No tienes reservas próximas. <a href="../index.html" style="color: var(--primary-color);">Explorar propiedades</a>
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // ==========================================
+        // CONFIGURACIÓN
+        // ==========================================
+        const API_URL = 'https://api.talquilo.lat';
+
+        // ==========================================
+        // VERIFICACIÓN DE AUTENTICACIÓN
+        // ==========================================
+        
+        async function checkAuth() {
+            const token = localStorage.getItem('access_token');
+            
+            if (!token) {
+                // No hay token, redirigir a login
+                window.location.href = '/pages/login.html';
+                return;
+            }
+
+            try {
+                // Verificar token con el backend
+                const response = await fetch(`${API_URL}/api/users/me`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    const userData = await response.json();
+                    
+                    // Actualizar localStorage con datos más recientes
+                    localStorage.setItem('user', JSON.stringify(userData));
+                    
+                    // Mostrar datos del usuario en la página
+                    displayUserData(userData);
+                    
+                    // Ocultar loading y mostrar dashboard
+                    document.getElementById('loadingScreen').style.display = 'none';
+                    document.getElementById('dashboardLayout').style.display = 'flex';
+                } else {
+                    // Token inválido o expirado
+                    console.error('Token inválido');
+                    logout();
+                }
+            } catch (error) {
+                console.error('Error al verificar autenticación:', error);
+                logout();
+            }
+        }
+
+        // ==========================================
+        // MOSTRAR DATOS DEL USUARIO
+        // ==========================================
+        
+        function displayUserData(user) {
+            // Nombre completo
+            document.getElementById('userFullName').textContent = user.full_name;
+            
+            // Email
+            document.getElementById('userEmail').textContent = user.email;
+            
+            // Primer nombre
+            const firstName = user.full_name.split(' ')[0];
+            document.getElementById('userFirstName').textContent = firstName;
+            
+            // Iniciales para el avatar
+            const initials = user.full_name
+                .split(' ')
+                .map(name => name[0])
+                .join('')
+                .toUpperCase()
+                .substring(0, 2);
+            document.getElementById('userInitials').textContent = initials;
+        }
+
+        // ==========================================
+        // CERRAR SESIÓN
+        // ==========================================
+        
+        function logout() {
+            // Limpiar localStorage
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('user');
+            
+            // Redirigir a login
+            window.location.href = '/pages/login.html';
+        }
+
+        // Event listener para botón de logout
+        document.getElementById('logoutBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            
+            if (confirm('¿Estás seguro que deseas cerrar sesión?')) {
+                logout();
+            }
+        });
+
+        // ==========================================
+        // MENÚ MÓVIL
+        // ==========================================
+        
+        document.getElementById('menuToggle')?.addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('open');
+        });
+
+        // ==========================================
+        // INICIALIZACIÓN
+        // ==========================================
+        
+        // Verificar autenticación al cargar la página
+        window.addEventListener('DOMContentLoaded', checkAuth);
+    </script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Publicar Espacio - T-ALQUILO</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 2rem auto; background: white; padding: 3rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        h1 { color: #333; margin-bottom: 2rem; }
+        .form-group { margin-bottom: 1.5rem; }
+        label { display: block; margin-bottom: 0.5rem; font-weight: bold; color: #555; }
+        input, select, textarea { width: 100%; padding: 0.75rem; border: 2px solid #ddd; border-radius: 8px; font-size: 1rem; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: #667eea; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .btn { background: #667eea; color: white; padding: 1rem 2rem; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; width: 100%; margin-top: 1rem; }
+        .btn:hover { background: #5568d3; }
+        .btn-secondary { background: #ccc; margin-right: 1rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📍 Publicar Espacio Físico</h1>
+        
+        <form id="formEspacio">
+            <div class="form-group">
+                <label>Tipo de Espacio *</label>
+                <select id="tipo" required>
+                    <option value="">Seleccionar...</option>
+                    <option value="hospedaje">Hospedaje</option>
+                    <option value="oficina">Oficina</option>
+                    <option value="cancha">Cancha Deportiva</option>
+                    <option value="salon_eventos">Salón de Eventos</option>
+                    <option value="deposito">Depósito</option>
+                    <option value="parqueo">Parqueo</option>
+                    <option value="galpon">Galpón</option>
+                    <option value="churrasquera">Churrasquera/Quincho</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Título de la Publicación *</label>
+                <input type="text" id="titulo" placeholder="Ej: Departamento céntrico en Equipetrol" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Descripción</label>
+                <textarea id="descripcion" rows="4" placeholder="Describe tu espacio..."></textarea>
+            </div>
+            
+            <div class="grid">
+                <div class="form-group">
+                    <label>Ciudad *</label>
+                    <input type="text" id="ciudad" placeholder="Santa Cruz" required>
+                </div>
+                <div class="form-group">
+                    <label>Zona</label>
+                    <input type="text" id="zona" placeholder="Equipetrol">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Dirección</label>
+                <input type="text" id="direccion" placeholder="Calle y número">
+            </div>
+            
+            <div class="grid">
+                <div class="form-group">
+                    <label>Habitaciones</label>
+                    <input type="number" id="habitaciones" min="0">
+                </div>
+                <div class="form-group">
+                    <label>Baños</label>
+                    <input type="number" id="banos" min="0">
+                </div>
+            </div>
+            
+            <div class="grid">
+                <div class="form-group">
+                    <label>Capacidad (personas)</label>
+                    <input type="number" id="capacidad" min="1">
+                </div>
+                <div class="form-group">
+                    <label>Área (m²)</label>
+                    <input type="number" id="area" min="0" step="0.01">
+                </div>
+            </div>
+            
+            <h3 style="margin: 2rem 0 1rem;">📸 Fotos</h3>
+            
+            <div class="form-group">
+                <label>Imágenes de la Propiedad</label>
+                <input type="file" id="fotos" multiple accept="image/*" style="padding: 0.5rem;">
+                <div id="preview" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 0.5rem; margin-top: 1rem;"></div>
+            </div>
+            <h3 style="margin: 2rem 0 1rem;">💰 Precios</h3>
+            
+            <div class="grid">
+                <div class="form-group">
+                    <label>Precio por Hora (Bs)</label>
+                    <input type="number" id="precio_hora" min="0" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Precio por Día (Bs)</label>
+                    <input type="number" id="precio_dia" min="0" step="0.01">
+                </div>
+            </div>
+            
+            <div class="grid">
+                <div class="form-group">
+                    <label>Precio por Noche (Bs)</label>
+                    <input type="number" id="precio_noche" min="0" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Precio por Mes (Bs)</label>
+                    <input type="number" id="precio_mes" min="0" step="0.01">
+                </div>
+            </div>
+            
+            <button type="submit" class="btn">Publicar Espacio</button>
+        </form>
+    </div>
+    
+    <script>
+        const API_URL = window.location.origin;
+        const token = localStorage.getItem('access_token');
+        
+        if (!token) {
+            alert('Debes iniciar sesión');
+            window.location.href = 'login.html';
+        }
+        
+        document.getElementById('formEspacio').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                tipo: document.getElementById('tipo').value,
+                titulo: document.getElementById('titulo').value,
+                descripcion: document.getElementById('descripcion').value,
+                ciudad: document.getElementById('ciudad').value,
+                zona: document.getElementById('zona').value,
+                direccion: document.getElementById('direccion').value,
+                habitaciones: parseInt(document.getElementById('habitaciones').value) || null,
+                banos: parseInt(document.getElementById('banos').value) || null,
+                capacidad_personas: parseInt(document.getElementById('capacidad').value) || null,
+                area_metros: parseFloat(document.getElementById('area').value) || null,
+                precio_hora: parseFloat(document.getElementById('precio_hora').value) || null,
+                precio_dia: parseFloat(document.getElementById('precio_dia').value) || null,
+                precio_noche: parseFloat(document.getElementById('precio_noche').value) || null,
+                precio_mes: parseFloat(document.getElementById('precio_mes').value) || null,
+                activo: true
+            };
+            
+            try {
+                const response = await fetch(`${API_URL}/api/properties/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    alert("✅ Publicado exitosamente");
+                    window.location.href = "dashboard-propietario.html";
+                    alert('✅ Espacio publicado exitosamente');
+                    window.location.href = 'dashboard-propietario.html';
+                } else {
+                    const error = await response.json();
+                    alert('❌ Error: ' + (error.detail || 'No se pudo publicar'));
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ Error de conexión');
+            }
+        });
+    </script>
+</body>
+</html>

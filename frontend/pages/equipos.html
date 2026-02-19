@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
+    <title>Alquiler de Equipos - T-ALQUILO</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-color: #E84265;
+            --primary-dark: #C73557;
+            --primary-light: #FF5A7E;
+            --secondary-color: #2C3E50;
+            --accent-color: #3498DB;
+            --success-color: #27AE60;
+            --light-bg: #F8F9FA;
+            --dark-text: #2C3E50;
+            --gray-text: #7F8C8D;
+            --border-color: #E0E6ED;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 5px 20px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--light-bg);
+            color: var(--dark-text);
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            gap: 12px;
+        }
+
+        .logo-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark-text);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-color);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+        }
+
+        /* Filter Section */
+        .filters {
+            background: white;
+            padding: 2rem;
+            margin: -2rem 2rem 2rem;
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            z-index: 10;
+        }
+
+        .filters-container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            padding: 0.8rem 1.5rem;
+            border: 2px solid var(--border-color);
+            border-radius: 30px;
+            background: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-tab:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .filter-tab.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .btn-search {
+            padding: 0.8rem 2rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-search:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .results-count {
+            font-size: 1.1rem;
+            color: var(--gray-text);
+        }
+
+        .sort-select {
+            padding: 0.6rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        /* Equipment Grid */
+        .equipment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .equipment-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .equipment-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .equipment-image {
+            width: 100%;
+            height: 220px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .equipment-badge {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            padding: 0.4rem 1rem;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            backdrop-filter: blur(5px);
+        }
+
+        .equipment-status {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.4rem 1rem;
+            background: var(--success-color);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .equipment-details {
+            padding: 1.5rem;
+        }
+
+        .equipment-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .equipment-description {
+            color: var(--gray-text);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .equipment-specs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .spec-item {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.85rem;
+            color: var(--gray-text);
+        }
+
+        .equipment-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .equipment-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .price-unit {
+            font-size: 0.85rem;
+            color: var(--gray-text);
+            font-weight: normal;
+        }
+
+        .equipment-location {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            color: var(--gray-text);
+            font-size: 0.9rem;
+        }
+
+        /* Loading State */
+        .loading {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .spinner {
+            border: 4px solid var(--border-color);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            color: var(--gray-text);
+            margin-bottom: 1rem;
+        }
+
+        .empty-title {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-description {
+            color: var(--gray-text);
+            margin-bottom: 2rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+
+            .filter-tabs {
+                overflow-x: auto;
+                flex-wrap: nowrap;
+            }
+
+            .equipment-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .results-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="/" class="logo">
+                <svg width="45" height="45" viewBox="0 0 100 100">
+                    <rect x="20" y="30" width="60" height="50" rx="10" fill="#E84265" />
+                    <rect x="35" y="15" width="30" height="20" rx="5" fill="#E84265" />
+                    <rect x="40" y="45" width="20" height="20" rx="3" fill="white" />
+                </svg>
+                <span class="logo-text">T-ALQUILO</span>
+            </a>
+            <nav class="nav-links">
+                <a href="/"><i class="fas fa-home"></i> Inicio</a>
+                <a href="/pages/propiedades.html"><i class="fas fa-building"></i> Propiedades</a>
+                <a href="/pages/equipos.html" style="color: var(--primary-color);"><i class="fas fa-tools"></i>
+                    Equipos</a>
+                <a href="/pages/login.html"><i class="fas fa-user"></i> Ingresar</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>🛠️ Alquiler de Equipos</h1>
+        <p>Encuentra herramientas, equipos electrónicos, electrodomésticos y más</p>
+    </section>
+
+    <section class="filters">
+        <div class="filters-container">
+            <div class="filter-tabs" id="categoryTabs">
+                <button class="filter-tab active" data-category="todos">
+                    <i class="fas fa-th"></i> Todos
+                </button>
+                <button class="filter-tab" data-category="electronicos">
+                    <i class="fas fa-laptop"></i> Electrónicos
+                </button>
+                <button class="filter-tab" data-category="herramientas">
+                    <i class="fas fa-tools"></i> Herramientas
+                </button>
+                <button class="filter-tab" data-category="electrodomesticos">
+                    <i class="fas fa-blender"></i> Electrodomésticos
+                </button>
+                <button class="filter-tab" data-category="motores">
+                    <i class="fas fa-motorcycle"></i> Motores
+                </button>
+                <button class="filter-tab" data-category="equipos_medicos">
+                    <i class="fas fa-heartbeat"></i> Equipos Médicos
+                </button>
+                <button class="filter-tab" data-category="muebles">
+                    <i class="fas fa-couch"></i> Muebles
+                </button>
+            </div>
+
+            <div class="search-bar">
+                <input type="text" class="search-input" id="searchInput" placeholder="Buscar equipos...">
+                <button class="btn-search" onclick="searchEquipment()">
+                    <i class="fas fa-search"></i> Buscar
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <main class="main-content">
+        <div class="results-header">
+            <div class="results-count" id="resultsCount">Cargando equipos...</div>
+            <select class="sort-select" id="sortSelect" onchange="sortEquipment()">
+                <option value="recent">Más recientes</option>
+                <option value="price-low">Precio: Menor a Mayor</option>
+                <option value="price-high">Precio: Mayor a Menor</option>
+                <option value="popular">Más populares</option>
+            </select>
+        </div>
+
+        <div id="equipmentContainer">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Cargando equipos disponibles...</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // ==========================================
+        // CONFIGURACIÓN
+        // ==========================================
+        const API_URL = 'https://api.talquilo.lat';
+        // Para desarrollo local: const API_URL = 'http://172.15.16.89:18080';
+
+        // Categorías de equipos
+        const EQUIPMENT_CATEGORIES = [
+            'electronicos', 'herramientas', 'electrodomesticos',
+            'motores', 'equipos_medicos', 'muebles', 'miscelaneos'
+        ];
+
+        // Iconos por categoría
+        const CATEGORY_ICONS = {
+            'electronicos': '💻',
+            'herramientas': '🔧',
+            'electrodomesticos': '🏠',
+            'motores': '🏍️',
+            'equipos_medicos': '⚕️',
+            'muebles': '🛋️',
+            'miscelaneos': '📦'
+        };
+
+        // Imágenes de placeholder por categoría
+        const CATEGORY_IMAGES = {
+            'electronicos': 'https://images.unsplash.com/photo-1498049794561-7780e7231661?w=400',
+            'herramientas': 'https://images.unsplash.com/photo-1530124566582-a618bc2615dc?w=400',
+            'electrodomesticos': 'https://images.unsplash.com/photo-1556911220-bff31c812dba?w=400',
+            'motores': 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=400',
+            'equipos_medicos': 'https://images.unsplash.com/photo-1584982751601-97dcc096659c?w=400',
+            'muebles': 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400',
+            'miscelaneos': 'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=400'
+        };
+
+        // ==========================================
+        // VARIABLES GLOBALES
+        // ==========================================
+        let allEquipment = [];
+        let filteredEquipment = [];
+        let currentCategory = 'todos';
+
+        // ==========================================
+        // INICIALIZACIÓN
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', function () {
+            loadEquipment();
+            setupCategoryTabs();
+        });
+
+        // ==========================================
+        // CARGAR EQUIPOS
+        // ==========================================
+        async function loadEquipment() {
+            try {
+                // Cargar equipos de todas las categorías
+                const promises = EQUIPMENT_CATEGORIES.map(category =>
+                    fetch(`${API_URL}/api/properties/?tipo=${category}`)
+                        .then(res => res.ok ? res.json() : [])
+                        .catch(() => [])
+                );
+
+                const results = await Promise.all(promises);
+                allEquipment = results.flat();
+
+                filteredEquipment = allEquipment;
+                displayEquipment();
+            } catch (error) {
+                console.error('Error cargando equipos:', error);
+                showEmptyState('Error al cargar equipos', 'Por favor intenta de nuevo más tarde');
+            }
+        }
+
+        // ==========================================
+        // MOSTRAR EQUIPOS
+        // ==========================================
+        function displayEquipment() {
+            const container = document.getElementById('equipmentContainer');
+            const resultsCount = document.getElementById('resultsCount');
+
+            if (filteredEquipment.length === 0) {
+                showEmptyState('No se encontraron equipos', 'Intenta con otra categoría o búsqueda');
+                resultsCount.textContent = '0 equipos encontrados';
+                return;
+            }
+
+            resultsCount.textContent = `${filteredEquipment.length} equipo${filteredEquipment.length !== 1 ? 's' : ''} encontrado${filteredEquipment.length !== 1 ? 's' : ''}`;
+
+            const html = `
+                <div class="equipment-grid">
+                    ${filteredEquipment.map(equipment => createEquipmentCard(equipment)).join('')}
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        // ==========================================
+        // CREAR TARJETA DE EQUIPO
+        // ==========================================
+        function createEquipmentCard(equipment) {
+            const imageUrl = equipment.fotos && equipment.fotos.length > 0
+                ? equipment.fotos[0]
+                : CATEGORY_IMAGES[equipment.tipo] || CATEGORY_IMAGES['miscelaneos'];
+
+            const icon = CATEGORY_ICONS[equipment.tipo] || '📦';
+
+            const price = equipment.precio_dia || equipment.precio_hora || equipment.precio_mes || 0;
+            const priceUnit = equipment.precio_dia ? '/día' : equipment.precio_hora ? '/hora' : '/mes';
+
+            return `
+                <a href="/pages/detalle-propiedad.html?id=${equipment.id}" class="equipment-card">
+                    <div class="equipment-image" style="background-image: url('${imageUrl}')">
+                        <div class="equipment-badge">${icon} ${formatCategory(equipment.tipo)}</div>
+                        <div class="equipment-status">Disponible</div>
+                    </div>
+                    <div class="equipment-details">
+                        <h3 class="equipment-title">${equipment.titulo}</h3>
+                        <p class="equipment-description">${equipment.descripcion || 'Sin descripción'}</p>
+                        
+                        <div class="equipment-specs">
+                            ${equipment.config_extra?.marca ? `<div class="spec-item"><i class="fas fa-tag"></i> ${equipment.config_extra.marca}</div>` : ''}
+                            ${equipment.config_extra?.estado ? `<div class="spec-item"><i class="fas fa-check-circle"></i> ${equipment.config_extra.estado}</div>` : ''}
+                            ${equipment.config_extra?.modelo ? `<div class="spec-item"><i class="fas fa-info-circle"></i> ${equipment.config_extra.modelo}</div>` : ''}
+                        </div>
+
+                        <div class="equipment-footer">
+                            <div class="equipment-price">
+                                Bs ${price.toFixed(0)}
+                                <span class="price-unit">${priceUnit}</span>
+                            </div>
+                            <div class="equipment-location">
+                                <i class="fas fa-map-marker-alt"></i>
+                                ${equipment.ciudad}
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            `;
+        }
+
+        // ==========================================
+        // FILTROS Y BÚSQUEDA
+        // ==========================================
+        function setupCategoryTabs() {
+            const tabs = document.querySelectorAll('.filter-tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function () {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+
+                    currentCategory = this.dataset.category;
+                    filterEquipment();
+                });
+            });
+        }
+
+        function filterEquipment() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+            filteredEquipment = allEquipment.filter(equipment => {
+                const matchesCategory = currentCategory === 'todos' || equipment.tipo === currentCategory;
+                const matchesSearch = !searchTerm ||
+                    equipment.titulo.toLowerCase().includes(searchTerm) ||
+                    (equipment.descripcion && equipment.descripcion.toLowerCase().includes(searchTerm));
+
+                return matchesCategory && matchesSearch;
+            });
+
+            displayEquipment();
+        }
+
+        function searchEquipment() {
+            filterEquipment();
+        }
+
+        // Búsqueda en tiempo real
+        document.getElementById('searchInput')?.addEventListener('input', function () {
+            filterEquipment();
+        });
+
+        // ==========================================
+        // ORDENAMIENTO
+        // ==========================================
+        function sortEquipment() {
+            const sortBy = document.getElementById('sortSelect').value;
+
+            switch (sortBy) {
+                case 'price-low':
+                    filteredEquipment.sort((a, b) => {
+                        const priceA = a.precio_dia || a.precio_hora || a.precio_mes || 0;
+                        const priceB = b.precio_dia || b.precio_hora || b.precio_mes || 0;
+                        return priceA - priceB;
+                    });
+                    break;
+                case 'price-high':
+                    filteredEquipment.sort((a, b) => {
+                        const priceA = a.precio_dia || a.precio_hora || a.precio_mes || 0;
+                        const priceB = b.precio_dia || b.precio_hora || b.precio_mes || 0;
+                        return priceB - priceA;
+                    });
+                    break;
+                case 'popular':
+                    filteredEquipment.sort((a, b) => (b.vistas || 0) - (a.vistas || 0));
+                    break;
+                case 'recent':
+                default:
+                    filteredEquipment.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+                    break;
+            }
+
+            displayEquipment();
+        }
+
+        // ==========================================
+        // UTILIDADES
+        // ==========================================
+        function formatCategory(category) {
+            const names = {
+                'electronicos': 'Electrónicos',
+                'herramientas': 'Herramientas',
+                'electrodomesticos': 'Electrodomésticos',
+                'motores': 'Motores',
+                'equipos_medicos': 'Equipos Médicos',
+                'muebles': 'Muebles',
+                'miscelaneos': 'Misceláneos'
+            };
+            return names[category] || category;
+        }
+
+        function showEmptyState(title, description) {
+            const container = document.getElementById('equipmentContainer');
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">📦</div>
+                    <h2 class="empty-title">${title}</h2>
+                    <p class="empty-description">${description}</p>
+                </div>
+            `;
+        }
+    </script>
+</body>
+
+</html>

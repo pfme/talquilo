@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
+    <title>Editar Propiedad - T-ALQUILO</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #E84265;
+            --primary-dark: #C73557;
+            --secondary: #2C3E50;
+            --text: #333;
+            --bg: #F4F6F9;
+            --border: #E0E0E0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+        }
+
+        .header {
+            background: white;
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: var(--text);
+            text-decoration: none;
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <a href="dashboard-propietario.html"
+            style="text-decoration: none; color: var(--primary); font-weight: 700; font-size: 1.2rem;">
+            <i class="fas fa-arrow-left"></i> Volver al Dashboard
+        </a>
+        <h2>Editar Propiedad</h2>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <form id="editForm">
+                <input type="hidden" id="propertyId">
+
+                <div class="form-group">
+                    <label class="form-label">Título</label>
+                    <input type="text" class="form-control" name="titulo" id="titulo" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Descripción</label>
+                    <textarea class="form-control" name="descripcion" id="descripcion" rows="5" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Ciudad</label>
+                    <select class="form-control" name="ciudad" id="ciudad" required>
+                        <option value="Santa Cruz">Santa Cruz</option>
+                        <option value="La Paz">La Paz</option>
+                        <option value="Cochabamba">Cochabamba</option>
+                        <option value="Sucre">Sucre</option>
+                        <option value="Tarija">Tarija</option>
+                        <option value="El Alto">El Alto</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Zona</label>
+                    <input type="text" class="form-control" name="zona" id="zona" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Dirección</label>
+                    <input type="text" class="form-control" name="direccion" id="direccion" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Precio</label>
+                    <!-- Simple implementation, in real app needs logic to know WHICH price to edit based on type -->
+                    <div style="display: flex; gap: 1rem;">
+                        <input type="number" class="form-control" name="precio_mes" id="precio_mes"
+                            placeholder="Precio Mes">
+                        <input type="number" class="form-control" name="precio_dia" id="precio_dia"
+                            placeholder="Precio Día">
+                        <input type="number" class="form-control" name="precio_hora" id="precio_hora"
+                            placeholder="Precio Hora">
+                    </div>
+                    <small>Llena solo el campo que corresponda a tu tipo de alquiler.</small>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Estado</label>
+                    <select class="form-control" name="disponible" id="disponible">
+                        <option value="true">Disponible</option>
+                        <option value="false">No disponible</option>
+                    </select>
+                </div>
+
+                <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+                    <a href="dashboard-propietario.html" class="btn btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary" id="saveBtn">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = window.location.origin;
+        const urlParams = new URLSearchParams(window.location.search);
+        const propId = urlParams.get('id');
+
+        document.addEventListener('DOMContentLoaded', loadProperty);
+
+        async function loadProperty() {
+            if (!propId) {
+                alert('No se especificó propiedad');
+                window.location.href = 'dashboard-propietario.html';
+                return;
+            }
+
+            try {
+                // Public endpoint or owner specific? Public works for reading.
+                const response = await fetch(`${API_URL}/api/properties/${propId}`);
+                if (!response.ok) throw new Error('Error cargando propiedad');
+
+                const prop = await response.json();
+
+                // Populate fields
+                document.getElementById('propertyId').value = prop.id;
+                document.getElementById('titulo').value = prop.titulo;
+                document.getElementById('descripcion').value = prop.descripcion;
+                document.getElementById('ciudad').value = prop.ciudad;
+                document.getElementById('zona').value = prop.zona;
+                document.getElementById('direccion').value = prop.direccion;
+
+                if (prop.precio_mes) document.getElementById('precio_mes').value = prop.precio_mes;
+                if (prop.precio_dia) document.getElementById('precio_dia').value = prop.precio_dia;
+                if (prop.precio_hora) document.getElementById('precio_hora').value = prop.precio_hora;
+
+                document.getElementById('disponible').value = prop.disponible ? "true" : "false";
+
+            } catch (error) {
+                console.error(error);
+                alert('Error al cargar datos');
+            }
+        }
+
+        document.getElementById('editForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('saveBtn');
+            btn.disabled = true;
+            btn.textContent = 'Guardando...';
+
+            try {
+                const token = sessionStorage.getItem('access_token');
+                const formData = new FormData(e.target);
+
+                const updateData = {
+                    titulo: formData.get('titulo'),
+                    descripcion: formData.get('descripcion'),
+                    ciudad: formData.get('ciudad'),
+                    zona: formData.get('zona'),
+                    direccion: formData.get('direccion'),
+                    precio_mes: parseFloat(formData.get('precio_mes')) || null,
+                    precio_dia: parseFloat(formData.get('precio_dia')) || null,
+                    precio_hora: parseFloat(formData.get('precio_hora')) || null,
+                    disponible: formData.get('disponible') === 'true'
+                    // Missing: config_extra editing logic for simplicity
+                };
+
+                const response = await fetch(`${API_URL}/api/properties/${propId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(updateData)
+                });
+
+                if (!response.ok) throw new Error('Error al actualizar');
+
+                alert('Propiedad actualizada correctamente');
+                window.location.href = 'dashboard-propietario.html';
+
+            } catch (error) {
+                console.error(error);
+                alert('Error al guardar cambios');
+                btn.disabled = false;
+                btn.textContent = 'Guardar Cambios';
+            }
+        });
+    </script>
+</body>
+
+</html>

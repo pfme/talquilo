@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa - T-ALQUILO</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .map-header {
+            background: white;
+            padding: 1rem 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .logo-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #E84265;
+        }
+
+        /* Filters */
+        .map-filters {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.6rem 1.2rem;
+            border: 2px solid #E0E6ED;
+            background: white;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .filter-btn:hover {
+            border-color: #E84265;
+            color: #E84265;
+        }
+
+        .filter-btn.active {
+            background: #E84265;
+            border-color: #E84265;
+            color: white;
+        }
+
+        /* Map Container */
+        .map-container {
+            flex: 1;
+            position: relative;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Custom Marker */
+        .custom-marker {
+            background: white;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            border: 2px solid #E84265;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #E84265;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .custom-marker:hover {
+            background: #E84265;
+            color: white;
+            transform: scale(1.1);
+            z-index: 1;
+        }
+
+        /* Info Window */
+        .info-window {
+            max-width: 280px;
+        }
+
+        .info-image {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 0.8rem;
+        }
+
+        .info-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #2C3E50;
+        }
+
+        .info-location {
+            color: #7F8C8D;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .info-price {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #E84265;
+            margin-bottom: 0.8rem;
+        }
+
+        .info-price span {
+            font-size: 0.85rem;
+            font-weight: normal;
+            color: #7F8C8D;
+        }
+
+        .info-btn {
+            display: block;
+            width: 100%;
+            padding: 0.7rem;
+            background: #E84265;
+            color: white;
+            text-align: center;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .info-btn:hover {
+            background: #C73557;
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .map-filters {
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                padding-bottom: 0.5rem;
+            }
+
+            .filter-btn {
+                white-space: nowrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="map-header">
+        <a href="../index.html" class="logo">
+            <svg width="35" height="35" viewBox="0 0 100 100">
+                <rect x="20" y="30" width="60" height="50" rx="10" fill="#E84265"/>
+                <rect x="35" y="15" width="30" height="20" rx="5" fill="#E84265"/>
+                <rect x="40" y="45" width="20" height="20" rx="3" fill="white"/>
+            </svg>
+            <span class="logo-text">T-ALQUILO</span>
+        </a>
+
+        <div class="map-filters">
+            <button class="filter-btn active" onclick="filterByType('todas')">
+                Todas
+            </button>
+            <button class="filter-btn" onclick="filterByType('hospedaje')">
+                🏠 Hospedaje
+            </button>
+            <button class="filter-btn" onclick="filterByType('cancha')">
+                ⚽ Canchas
+            </button>
+            <button class="filter-btn" onclick="filterByType('oficina')">
+                💼 Oficinas
+            </button>
+        </div>
+    </div>
+
+    <!-- Map -->
+    <div class="map-container">
+        <div id="map"></div>
+    </div>
+
+    <!-- Google Maps API -->
+    <!-- <script src="https://maps.googleapis.com/maps/api/js?key=TU_API_KEY_AQUI&callback=initMap&libraries=places" async defer></script> -->
+    
+    <script>
+        let map;
+        let markers = [];
+        let currentFilter = 'todas';
+
+        // Properties data (from API)
+        const properties = [
+            {
+                id: 1,
+                tipo: 'cancha',
+                titulo: 'Cancha Sintética Premium',
+                ciudad: 'La Paz',
+                zona: 'Calacoto',
+                lat: -16.5343,
+                lng: -68.0802,
+                precio: 250,
+                precioLabel: 'hora',
+                foto: 'https://placehold.co/400x300/27AE60/FFFFFF?text=Cancha'
+            },
+            {
+                id: 2,
+                tipo: 'hospedaje',
+                titulo: 'Departamento Moderno',
+                ciudad: 'Santa Cruz',
+                zona: 'Equipetrol',
+                lat: -17.7833,
+                lng: -63.1821,
+                precio: 350,
+                precioLabel: 'noche',
+                foto: 'https://placehold.co/400x300/E84265/FFFFFF?text=Depto'
+            },
+            {
+                id: 3,
+                tipo: 'churrasquera',
+                titulo: 'Churrasquera Familiar',
+                ciudad: 'Cochabamba',
+                zona: 'Tiquipaya',
+                lat: -17.4139,
+                lng: -66.1653,
+                precio: 800,
+                precioLabel: 'día',
+                foto: 'https://placehold.co/400x300/F39C12/FFFFFF?text=Churrasquera'
+            }
+        ];
+
+        // Initialize Map
+        async function initMap() {
+            // Center on Bolivia
+            map = new google.maps.Map(document.getElementById('map'), {
+                center: { lat: -16.5000, lng: -68.1500 },
+                zoom: 6,
+                styles: [
+                    {
+                        featureType: "poi",
+                        elementType: "labels",
+                        stylers: [{ visibility: "off" }]
+                    }
+                ]
+            });
+
+            // Load properties from API
+            await loadProperties();
+        }
+
+        // Load Properties
+        async function loadProperties() {
+            try {
+                // Fetch from backend
+                const response = await fetch('https://api.talquilo.lat/api/properties/');
+                const apiProperties = await response.json();
+                
+                // Add markers
+                apiProperties.forEach(property => {
+                    if (property.latitud && property.longitud) {
+                        addMarker(property);
+                    }
+                });
+
+                // Fallback: use sample data if API fails
+            } catch (error) {
+                console.error('Error loading properties:', error);
+                // Use sample data
+                properties.forEach(addMarker);
+            }
+        }
+
+        // Add Marker
+        function addMarker(property) {
+            const marker = new google.maps.marker.AdvancedMarkerElement({
+                map: map,
+                position: { lat: parseFloat(property.lat || property.latitud), lng: parseFloat(property.lng || property.longitud) },
+                content: buildMarkerContent(property),
+            });
+
+            // Info Window
+            const infoWindow = new google.maps.InfoWindow({
+                content: buildInfoWindowContent(property)
+            });
+
+            marker.addListener('click', () => {
+                infoWindow.open(map, marker);
+            });
+
+            markers.push({ marker, property });
+        }
+
+        // Build Marker Content (price label)
+        function buildMarkerContent(property) {
+            const div = document.createElement('div');
+            div.className = 'custom-marker';
+            
+            const precio = property.precio_hora || property.precio_noche || property.precio_mes || 0;
+            const label = property.precio_hora ? '/hora' : (property.precio_noche ? '/noche' : '/mes');
+            
+            div.textContent = `Bs ${precio}${label}`;
+            return div;
+        }
+
+        // Build Info Window Content
+        function buildInfoWindowContent(property) {
+            const precio = property.precio_hora || property.precio_noche || property.precio_mes || 0;
+            const precioLabel = property.precio_hora ? 'hora' : (property.precio_noche ? 'noche' : 'mes');
+            const foto = property.fotos && property.fotos.length > 0 ? property.fotos[0] : property.foto;
+
+            return `
+                <div class="info-window">
+                    <img src="${foto}" alt="${property.titulo}" class="info-image">
+                    <h3 class="info-title">${property.titulo}</h3>
+                    <div class="info-location">
+                        <i class="fas fa-map-marker-alt"></i>
+                        ${property.ciudad}${property.zona ? ', ' + property.zona : ''}
+                    </div>
+                    <div class="info-price">
+                        Bs ${precio} <span>/${precioLabel}</span>
+                    </div>
+                    <a href="propiedad-detalle.html?id=${property.id}" class="info-btn">
+                        Ver Detalles
+                    </a>
+                </div>
+            `;
+        }
+
+        // Filter by Type
+        function filterByType(tipo) {
+            currentFilter = tipo;
+
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Show/hide markers
+            markers.forEach(({ marker, property }) => {
+                if (tipo === 'todas' || property.tipo === tipo) {
+                    marker.map = map;
+                } else {
+                    marker.map = null;
+                }
+            });
+        }
+    </script>
+</body>
+</html>

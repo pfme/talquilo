@@ -1,0 +1,1858 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>T-ALQUILO - Tu espacio perfecto en Bolivia</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Flatpickr -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/material_blue.css">
+    
+    <style>
+        /* ==================== VARIABLES CSS ==================== */
+        :root {
+            --primary: #E84265;
+            --primary-dark: #C73557;
+            --primary-light: #FF5A7E;
+            --secondary: #2C3E50;
+            --text: #2C3E50;
+            --text-light: #7F8C8D;
+            --bg: #F8F9FA;
+            --border: #E0E6ED;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.12);
+            --shadow-lg: 0 8px 32px rgba(0,0,0,0.15);
+            --radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ==================== RESET ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background: var(--bg);
+            overflow-x: hidden;
+        }
+
+        /* ==================== HEADER ==================== */
+        .header {
+            background: white;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            transition: var(--transition);
+        }
+
+        .header.scrolled {
+            box-shadow: var(--shadow-md);
+        }
+
+        .nav-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            gap: 10px;
+            transition: var(--transition);
+        }
+
+        .logo:hover {
+            transform: scale(1.02);
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+        }
+
+        .logo-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: -0.5px;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-menu a {
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-menu a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s;
+        }
+
+        .nav-menu a:hover {
+            color: var(--primary);
+        }
+
+        .nav-menu a:hover::after {
+            width: 100%;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.65rem 1.3rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+        }
+
+        .btn-outline {
+            background: white;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(232, 66, 101, 0.4);
+        }
+
+        .mobile-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text);
+        }
+
+        /* ==================== MOBILE MENU ==================== */
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            backdrop-filter: blur(4px);
+        }
+
+        .mobile-nav.active {
+            display: block;
+        }
+
+        .mobile-nav-content {
+            background: white;
+            width: 85%;
+            max-width: 320px;
+            height: 100%;
+            position: absolute;
+            right: 0;
+            padding: 80px 1.5rem 2rem;
+            transform: translateX(100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .mobile-nav.active .mobile-nav-content {
+            transform: translateX(0);
+        }
+
+        .mobile-nav ul {
+            list-style: none;
+            margin-bottom: 2rem;
+        }
+
+        .mobile-nav ul li {
+            margin-bottom: 1rem;
+        }
+
+        .mobile-nav a {
+            text-decoration: none;
+            color: var(--text);
+            font-size: 1.1rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.5rem 0;
+        }
+
+        /* ==================== HERO ==================== */
+        .hero {
+            background: linear-gradient(135deg, rgba(232, 66, 101, 0.95), rgba(255, 90, 126, 0.9)), 
+                        url('https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=1600&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: white;
+            padding: 4rem 1.5rem 3rem;
+            text-align: center;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            margin-bottom: 1rem;
+            line-height: 1.2;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1rem, 3vw, 1.2rem);
+            margin-bottom: 2rem;
+            opacity: 0.95;
+            font-weight: 400;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 2.5rem;
+        }
+
+        .btn-hero {
+            padding: 1rem 2rem;
+            font-size: 1rem;
+            border-radius: 10px;
+        }
+
+        .btn-white {
+            background: white;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .btn-white:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+
+        .btn-white-outline {
+            background: transparent;
+            border: 2px solid white;
+            color: white;
+        }
+
+        .btn-white-outline:hover {
+            background: rgba(255,255,255,0.15);
+        }
+
+        /* ==================== SEARCH BOX ==================== */
+        .search-wrapper {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        .search-box {
+            background: white;
+            border-radius: 16px;
+            padding: 1.8rem;
+            box-shadow: var(--shadow-lg);
+            max-width: 680px;
+            margin: -2.5rem auto 0;
+            position: relative;
+            z-index: 10;
+        }
+
+        .search-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            overflow-x: auto;
+        }
+
+        .search-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .search-tab {
+            padding: 0.6rem 1rem;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            transition: var(--transition);
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .search-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .search-tab:hover {
+            color: var(--primary);
+        }
+
+        .search-form {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.hidden {
+            display: none;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(232, 66, 101, 0.1);
+        }
+
+        .search-error {
+            display: none;
+            color: var(--primary);
+            font-size: 0.85rem;
+            padding: 0.8rem;
+            background: rgba(232, 66, 101, 0.1);
+            border-radius: 8px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .search-error.show {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-search {
+            background: var(--primary);
+            color: white;
+            padding: 0.9rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-search:hover:not(:disabled) {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(232, 66, 101, 0.3);
+        }
+
+        .btn-search:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* ==================== FEATURED PROPERTIES ==================== */
+        .featured-properties {
+            padding: 4rem 1.5rem;
+            background: white;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            margin-bottom: 0.8rem;
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-light);
+            margin-bottom: 3rem;
+            font-size: 1.1rem;
+        }
+
+        .properties-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Loading skeleton */
+        .skeleton {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .skeleton-card {
+            background: var(--bg);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .skeleton-image {
+            height: 220px;
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .skeleton-content {
+            padding: 1.5rem;
+        }
+
+        .skeleton-line {
+            height: 12px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            margin-bottom: 0.8rem;
+        }
+
+        .skeleton-line.short {
+            width: 60%;
+        }
+
+        /* Property Card */
+        .property-card {
+            background: white;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .property-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .property-image {
+            height: 220px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .property-type-badge {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            padding: 0.4rem 1rem;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            backdrop-filter: blur(5px);
+        }
+
+        .property-details {
+            padding: 1.5rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .property-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .property-location {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-bottom: 1rem;
+        }
+
+        .property-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+            margin-top: auto;
+        }
+
+        .property-price {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .property-price-unit {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            font-weight: normal;
+        }
+
+        .property-rating {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.9rem;
+            color: #F39C12;
+        }
+
+        .view-all-btn {
+            display: block;
+            width: fit-content;
+            margin: 0 auto;
+            padding: 1rem 2.5rem;
+            background: var(--primary);
+            color: white;
+            border-radius: 30px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .view-all-btn:hover {
+            background: var(--primary-dark);
+            transform: scale(1.05);
+            box-shadow: 0 4px 16px rgba(232, 66, 101, 0.3);
+        }
+
+        /* ==================== CATEGORIES ==================== */
+        .categories {
+            padding: 4rem 1.5rem;
+            background: var(--bg);
+        }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .category-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 2rem 1.5rem;
+            text-align: center;
+            transition: var(--transition);
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            border: 2px solid transparent;
+        }
+
+        .category-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary);
+        }
+
+        .category-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+            transition: var(--transition);
+        }
+
+        .category-card:hover .category-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .category-name {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+        }
+
+        .category-description {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        /* ==================== STATS ==================== */
+        .stats {
+            padding: 3rem 1.5rem;
+            background: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            text-align: center;
+        }
+
+        .stat-item {
+            animation: fadeInUp 0.6s ease forwards;
+            opacity: 0;
+        }
+
+        .stat-item:nth-child(1) { animation-delay: 0.1s; }
+        .stat-item:nth-child(2) { animation-delay: 0.2s; }
+        .stat-item:nth-child(3) { animation-delay: 0.3s; }
+        .stat-item:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-number {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-light);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        /* ==================== MAP CTA ==================== */
+        .map-cta {
+            padding: 4rem 1.5rem;
+            background: var(--bg);
+            text-align: center;
+        }
+
+        .btn-map {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 1rem 2.5rem;
+            background: #3498DB;
+            color: white;
+            border-radius: 30px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .btn-map:hover {
+            background: #2980B9;
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.3);
+        }
+
+        /* ==================== FOOTER ==================== */
+        .footer {
+            background: var(--secondary);
+            color: #ecf0f1;
+            padding: 3.5rem 1.5rem 1.5rem;
+        }
+
+        .footer-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 2.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-brand .logo-text {
+            color: white;
+        }
+
+        .footer-description {
+            color: #bdc3c7;
+            line-height: 1.7;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 0.8rem;
+        }
+
+        .social-link {
+            width: 38px;
+            height: 38px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .social-link:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .footer-section h3 {
+            margin-bottom: 1.2rem;
+            font-size: 1.1rem;
+            color: white;
+            font-weight: 600;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-section a {
+            color: #bdc3c7;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .footer-section a:hover {
+            color: var(--primary);
+            padding-left: 3px;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #bdc3c7;
+            font-size: 0.85rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .footer-links a {
+            color: #bdc3c7;
+            text-decoration: none;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        /* ==================== MODAL ==================== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 3000;
+            backdrop-filter: blur(4px);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            max-width: 450px;
+            width: 90%;
+            position: relative;
+            animation: slideUp 0.3s;
+            box-shadow: var(--shadow-lg);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: var(--text-light);
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .modal-title {
+            font-size: 1.8rem;
+            margin-bottom: 0.8rem;
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .modal-subtitle {
+            color: var(--text-light);
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        .register-options {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .register-option {
+            padding: 1.5rem;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: left;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .register-option:hover {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(232, 66, 101, 0.03), rgba(255, 90, 126, 0.03));
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .option-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: white;
+            margin-bottom: 1rem;
+        }
+
+        .option-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+
+        .option-description {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            line-height: 1.5;
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 768px) {
+            .nav-menu,
+            .auth-buttons {
+                display: none;
+            }
+
+            .mobile-toggle {
+                display: block;
+            }
+
+            .hero {
+                padding: 3rem 1rem 2.5rem;
+            }
+
+            .search-box {
+                margin-top: -2rem;
+                padding: 1.3rem;
+            }
+
+            .search-form {
+                grid-template-columns: 1fr;
+            }
+
+            .categories,
+            .stats,
+            .map-cta,
+            .featured-properties {
+                padding: 2.5rem 1rem;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .social-links {
+                justify-content: center;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .footer-links {
+                justify-content: center;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .search-form {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .btn-search,
+            .search-error {
+                grid-column: 1 / -1;
+            }
+        }
+
+        /* Flatpickr custom styling */
+        .flatpickr-calendar {
+            box-shadow: var(--shadow-lg) !important;
+            border-radius: var(--radius) !important;
+        }
+
+        .flatpickr-day.selected {
+            background: var(--primary) !important;
+            border-color: var(--primary) !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- ==================== HEADER ==================== -->
+    <header class="header" id="header">
+        <nav class="nav-container">
+            <a href="index.html" class="logo">
+                <svg class="logo-icon" viewBox="0 0 100 100">
+                    <rect x="20" y="30" width="60" height="50" rx="10" fill="#E84265"/>
+                    <rect x="35" y="15" width="30" height="20" rx="5" fill="#E84265"/>
+                    <rect x="40" y="45" width="20" height="20" rx="3" fill="white"/>
+                </svg>
+                <span class="logo-text">T-ALQUILO</span>
+            </a>
+
+            <ul class="nav-menu">
+                <li><a href="pages/propiedades.html?tipo=hospedaje"><i class="fa-solid fa-house"></i> Hospedaje</a></li>
+                <li><a href="pages/propiedades.html?tipo=cancha"><i class="fa-solid fa-futbol"></i> Canchas</a></li>
+                <li><a href="pages/propiedades.html?tipo=oficina"><i class="fa-solid fa-briefcase"></i> Oficinas</a></li>
+                <li><a href="pages/propiedades.html"><i class="fa-solid fa-compass"></i> Explorar</a></li>
+            </ul>
+
+            <div class="auth-buttons">
+                <a href="pages/login.html" class="btn btn-outline">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                    Iniciar Sesión
+                </a>
+                <button class="btn btn-primary" onclick="openRegisterModal()">
+                    <i class="fa-solid fa-user-plus"></i>
+                    Regístrate
+                </button>
+            </div>
+
+            <button class="mobile-toggle" id="mobileToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </nav>
+    </header>
+
+    <!-- ==================== MOBILE MENU ==================== -->
+    <div class="mobile-nav" id="mobileNav">
+        <div class="mobile-nav-content">
+            <ul>
+                <li><a href="pages/propiedades.html?tipo=hospedaje"><i class="fa-solid fa-house"></i> Hospedaje</a></li>
+                <li><a href="pages/propiedades.html?tipo=cancha"><i class="fa-solid fa-futbol"></i> Canchas</a></li>
+                <li><a href="pages/propiedades.html?tipo=oficina"><i class="fa-solid fa-briefcase"></i> Oficinas</a></li>
+                <li><a href="pages/propiedades.html"><i class="fa-solid fa-compass"></i> Explorar</a></li>
+            </ul>
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                <a href="pages/login.html" class="btn btn-outline" style="justify-content: center;">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                    Iniciar Sesión
+                </a>
+                <button class="btn btn-primary" onclick="openRegisterModal()" style="justify-content: center;">
+                    <i class="fa-solid fa-user-plus"></i>
+                    Regístrate
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== HERO ==================== -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Encuentra tu Espacio Perfecto en Bolivia</h1>
+            <p class="hero-subtitle">Hospedaje, oficinas, canchas deportivas y más. Todo en un solo lugar.</p>
+            <div class="hero-buttons">
+                <a href="pages/propiedades.html" class="btn btn-hero btn-white">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    Explorar Ahora
+                </a>
+                <button class="btn btn-hero btn-white-outline" onclick="openRegisterModal()">
+                    <i class="fa-solid fa-building"></i>
+                    Publicar mi Espacio
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SEARCH BOX ==================== -->
+    <div class="search-wrapper">
+        <div class="search-box">
+            <div class="search-tabs">
+                <button class="search-tab active" data-type="hospedaje" data-mode="dates">
+                    <i class="fa-solid fa-house"></i>
+                    Hospedaje
+                </button>
+                <button class="search-tab" data-type="cancha" data-mode="hours">
+                    <i class="fa-solid fa-futbol"></i>
+                    Canchas
+                </button>
+                <button class="search-tab" data-type="oficina" data-mode="hours">
+                    <i class="fa-solid fa-briefcase"></i>
+                    Oficinas
+                </button>
+                <button class="search-tab" data-type="churrasquera" data-mode="dates">
+                    <i class="fa-solid fa-fire"></i>
+                    Churrasqueras
+                </button>
+            </div>
+
+            <form class="search-form" id="searchForm">
+                <!-- UBICACIÓN (siempre visible) -->
+                <div class="form-group">
+                    <label><i class="fa-solid fa-location-dot"></i> ¿Dónde?</label>
+                    <input type="text" class="form-control" id="searchLocation" placeholder="Ciudad o zona">
+                </div>
+
+                <!-- MODO FECHAS (Hospedaje, Churrasqueras) -->
+                <div class="form-group" id="group-date-in">
+                    <label><i class="fa-solid fa-calendar"></i> Entrada</label>
+                    <input type="text" class="form-control" id="searchDateIn" placeholder="Selecciona fecha">
+                </div>
+
+                <div class="form-group" id="group-date-out">
+                    <label><i class="fa-solid fa-calendar-check"></i> Salida</label>
+                    <input type="text" class="form-control" id="searchDateOut" placeholder="Selecciona fecha">
+                </div>
+
+                <div class="form-group" id="group-personas">
+                    <label><i class="fa-solid fa-users"></i> Personas</label>
+                    <input type="number" class="form-control" id="searchPersonas" min="1" max="20" value="2">
+                </div>
+
+                <!-- MODO HORAS (Canchas, Oficinas) -->
+                <div class="form-group hidden" id="group-date-single">
+                    <label><i class="fa-solid fa-calendar"></i> Fecha</label>
+                    <input type="text" class="form-control" id="searchDateSingle" placeholder="Selecciona fecha">
+                </div>
+
+                <div class="form-group hidden" id="group-time-start">
+                    <label><i class="fa-solid fa-clock"></i> Hora Inicio</label>
+                    <select class="form-control" id="searchTimeStart">
+                        <option value="">Selecciona hora</option>
+                    </select>
+                </div>
+
+                <div class="form-group hidden" id="group-time-end">
+                    <label><i class="fa-solid fa-clock"></i> Hora Fin</label>
+                    <select class="form-control" id="searchTimeEnd">
+                        <option value="">Selecciona hora</option>
+                    </select>
+                </div>
+
+                <!-- ERROR MESSAGE -->
+                <div class="search-error" id="searchError">
+                    <i class="fa-solid fa-exclamation-circle"></i>
+                    <span id="searchErrorText"></span>
+                </div>
+
+                <!-- SUBMIT BUTTON -->
+                <button type="submit" class="btn-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <span id="searchBtnText">Buscar Disponibilidad</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== FEATURED PROPERTIES ==================== -->
+    <section class="featured-properties">
+        <div class="container">
+            <h2 class="section-title">Espacios Destacados</h2>
+            <p class="section-subtitle">Las mejores opciones seleccionadas para ti</p>
+
+            <div class="properties-grid" id="propertiesGrid">
+                <!-- Loading skeletons -->
+                <div class="skeleton-card skeleton">
+                    <div class="skeleton-image"></div>
+                    <div class="skeleton-content">
+                        <div class="skeleton-line"></div>
+                        <div class="skeleton-line short"></div>
+                        <div class="skeleton-line"></div>
+                    </div>
+                </div>
+                <div class="skeleton-card skeleton">
+                    <div class="skeleton-image"></div>
+                    <div class="skeleton-content">
+                        <div class="skeleton-line"></div>
+                        <div class="skeleton-line short"></div>
+                        <div class="skeleton-line"></div>
+                    </div>
+                </div>
+                <div class="skeleton-card skeleton">
+                    <div class="skeleton-image"></div>
+                    <div class="skeleton-content">
+                        <div class="skeleton-line"></div>
+                        <div class="skeleton-line short"></div>
+                        <div class="skeleton-line"></div>
+                    </div>
+                </div>
+            </div>
+
+            <a href="pages/propiedades.html" class="view-all-btn">
+                <i class="fa-solid fa-compass"></i>
+                Ver Todos los Espacios
+            </a>
+        </div>
+    </section>
+
+    <!-- ==================== CATEGORIES ==================== -->
+    <section class="categories">
+        <div class="container">
+            <h2 class="section-title">Explora por Categoría</h2>
+            <p class="section-subtitle">Encuentra el espacio perfecto para ti</p>
+
+            <div class="categories-grid">
+                <a href="pages/propiedades.html?tipo=hospedaje" class="category-card">
+                    <div class="category-icon">
+                        <i class="fa-solid fa-house"></i>
+                    </div>
+                    <h3 class="category-name">Hospedaje</h3>
+                    <p class="category-description">Departamentos, casas y habitaciones</p>
+                </a>
+
+                <a href="pages/propiedades.html?tipo=cancha" class="category-card">
+                    <div class="category-icon">
+                        <i class="fa-solid fa-futbol"></i>
+                    </div>
+                    <h3 class="category-name">Canchas Deportivas</h3>
+                    <p class="category-description">Fútbol, básquet, vóley y más</p>
+                </a>
+
+                <a href="pages/propiedades.html?tipo=churrasquera" class="category-card">
+                    <div class="category-icon">
+                        <i class="fa-solid fa-fire"></i>
+                    </div>
+                    <h3 class="category-name">Churrasqueras</h3>
+                    <p class="category-description">Espacios para parrilladas</p>
+                </a>
+
+                <a href="pages/propiedades.html?tipo=oficina" class="category-card">
+                    <div class="category-icon">
+                        <i class="fa-solid fa-briefcase"></i>
+                    </div>
+                    <h3 class="category-name">Oficinas</h3>
+                    <p class="category-description">Coworking y espacios privados</p>
+                </a>
+
+                <a href="pages/propiedades.html?tipo=salon_eventos" class="category-card">
+                    <div class="category-icon">
+                        <i class="fa-solid fa-champagne-glasses"></i>
+                    </div>
+                    <h3 class="category-name">Salones de Eventos</h3>
+                    <p class="category-description">Espacios para celebraciones</p>
+                </a>
+
+                <a href="pages/propiedades.html?tipo=parqueo" class="category-card">
+                    <div class="category-icon">
+                        <i class="fa-solid fa-car"></i>
+                    </div>
+                    <h3 class="category-name">Parqueos</h3>
+                    <p class="category-description">Estacionamientos seguros</p>
+                </a>
+
+                <a href="pages/propiedades.html?tipo=deposito" class="category-card">
+                    <div class="category-icon">
+                        <i class="fa-solid fa-box"></i>
+                    </div>
+                    <h3 class="category-name">Depósitos</h3>
+                    <p class="category-description">Almacenamiento seguro</p>
+                </a>
+
+                <a href="pages/propiedades.html?tipo=galpon" class="category-card">
+                    <div class="category-icon">
+                        <i class="fa-solid fa-warehouse"></i>
+                    </div>
+                    <h3 class="category-name">Galpones</h3>
+                    <p class="category-description">Espacios industriales</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== STATS ==================== -->
+    <section class="stats">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number" id="stat-properties">0</div>
+                    <div class="stat-label">Espacios Disponibles</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">15K+</div>
+                    <div class="stat-label">Usuarios Activos</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">9+</div>
+                    <div class="stat-label">Ciudades en Bolivia</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">4.8★</div>
+                    <div class="stat-label">Calificación Promedio</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== MAP CTA ==================== -->
+    <section class="map-cta">
+        <div class="container">
+            <h2 class="section-title">Explora en el Mapa</h2>
+            <p class="section-subtitle">Encuentra espacios cerca de ti con nuestro mapa interactivo</p>
+            <a href="pages/mapa.html" class="btn-map">
+                <i class="fa-solid fa-map-location-dot"></i>
+                Ver Mapa Interactivo
+            </a>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <div class="logo" style="margin-bottom: 1rem;">
+                        <svg class="logo-icon" viewBox="0 0 100 100">
+                            <rect x="20" y="30" width="60" height="50" rx="10" fill="white"/>
+                            <rect x="35" y="15" width="30" height="20" rx="5" fill="white"/>
+                            <rect x="40" y="45" width="20" height="20" rx="3" fill="#2C3E50"/>
+                        </svg>
+                        <span class="logo-text">T-ALQUILO</span>
+                    </div>
+                    <p class="footer-description">
+                        La plataforma líder en Bolivia para alquileres de espacios. Encuentra tu lugar perfecto.
+                    </p>
+                    <div class="social-links">
+                        <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-whatsapp"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+
+                <div class="footer-section">
+                    <h3>Explorar</h3>
+                    <ul>
+                        <li><a href="pages/propiedades.html?tipo=hospedaje">Hospedaje</a></li>
+                        <li><a href="pages/propiedades.html?tipo=cancha">Canchas Deportivas</a></li>
+                        <li><a href="pages/propiedades.html?tipo=oficina">Oficinas</a></li>
+                        <li><a href="pages/propiedades.html">Ver Todas</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3>Anfitriones</h3>
+                    <ul>
+                        <li><a href="#" onclick="openRegisterModal(); return false;">Publicar mi Espacio</a></li>
+                        <li><a href="pages/login.html">Dashboard</a></li>
+                        <li><a href="#">Guía del Anfitrión</a></li>
+                        <li><a href="#">Centro de Ayuda</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3>Empresa</h3>
+                    <ul>
+                        <li><a href="#">Sobre Nosotros</a></li>
+                        <li><a href="#">Contacto</a></li>
+                        <li><a href="#">Blog</a></li>
+                        <li><a href="#">Trabaja con Nosotros</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2025 T-ALQUILO Bolivia. Todos los derechos reservados.</p>
+                <div class="footer-links">
+                    <a href="#">Términos y Condiciones</a>
+                    <a href="#">Privacidad</a>
+                    <a href="#">Cookies</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL REGISTRO ==================== -->
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeRegisterModal()">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <h2 class="modal-title">¿Cómo quieres usar T-ALQUILO?</h2>
+            <p class="modal-subtitle">Selecciona el tipo de cuenta que necesitas</p>
+
+            <div class="register-options">
+                <a href="pages/registro-inquilino.html" class="register-option">
+                    <div class="option-icon">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <h3 class="option-title">Soy Usuario</h3>
+                    <p class="option-description">
+                        Quiero buscar y reservar espacios (hospedaje, canchas, oficinas, etc.)
+                    </p>
+                </a>
+
+                <a href="pages/registro-propietario.html" class="register-option">
+                    <div class="option-icon">
+                        <i class="fa-solid fa-building"></i>
+                    </div>
+                    <h3 class="option-title">Soy Anfitrión</h3>
+                    <p class="option-description">
+                        Quiero publicar y alquilar mis espacios o propiedades
+                    </p>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/es.js"></script>
+    
+    <script>
+        // API Configuration
+        const API_URL = window.location.origin;
+        
+        let currentSearchType = 'hospedaje';
+        let currentSearchMode = 'dates'; // 'dates' o 'hours'
+        let datepickerIn, datepickerOut, datepickerSingle;
+
+        // ========== Initialize ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDatepickers();
+            initializeTimeSelectors();
+            loadFeaturedProperties();
+            setupSearchTabs();
+            setupSearchForm();
+            setupMobileMenu();
+            setupStickyHeader();
+            setupModal();
+        });
+
+        // ========== Flatpickr Initialization ==========
+        function initializeDatepickers() {
+            const minDate = new Date();
+            minDate.setDate(minDate.getDate() + 1);
+
+            // Datepicker para entrada (rango)
+            datepickerIn = flatpickr('#searchDateIn', {
+                locale: 'es',
+                minDate: minDate,
+                dateFormat: 'd/m/Y',
+                onChange: function(selectedDates) {
+                    if (selectedDates.length > 0) {
+                        const nextDay = new Date(selectedDates[0]);
+                        nextDay.setDate(nextDay.getDate() + 1);
+                        datepickerOut.set('minDate', nextDay);
+                    }
+                }
+            });
+
+            // Datepicker para salida
+            datepickerOut = flatpickr('#searchDateOut', {
+                locale: 'es',
+                minDate: minDate,
+                dateFormat: 'd/m/Y'
+            });
+
+            // Datepicker para fecha única (canchas/oficinas)
+            datepickerSingle = flatpickr('#searchDateSingle', {
+                locale: 'es',
+                minDate: minDate,
+                dateFormat: 'd/m/Y'
+            });
+        }
+
+        // ========== Time Selectors ==========
+        function initializeTimeSelectors() {
+            const startSelect = document.getElementById('searchTimeStart');
+            const endSelect = document.getElementById('searchTimeEnd');
+
+            // Generar opciones de 06:00 a 23:00 cada 30 minutos
+            for (let hour = 6; hour <= 23; hour++) {
+                for (let min of ['00', '30']) {
+                    if (hour === 23 && min === '30') continue;
+                    const time = `${hour.toString().padStart(2, '0')}:${min}`;
+                    startSelect.innerHTML += `<option value="${time}">${time}</option>`;
+                    endSelect.innerHTML += `<option value="${time}">${time}</option>`;
+                }
+            }
+
+            // Al cambiar hora inicio, actualizar opciones de fin
+            startSelect.addEventListener('change', function() {
+                const startTime = this.value;
+                if (!startTime) return;
+
+                const [startHour, startMin] = startTime.split(':').map(Number);
+                let minEndTime = startHour * 60 + startMin + 60; // mínimo 1 hora después
+
+                Array.from(endSelect.options).forEach(option => {
+                    if (!option.value) return;
+                    const [h, m] = option.value.split(':').map(Number);
+                    const optionTime = h * 60 + m;
+                    option.disabled = optionTime < minEndTime;
+                });
+            });
+        }
+
+        // ========== Search Tabs ==========
+        function setupSearchTabs() {
+            document.querySelectorAll('.search-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.search-tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    currentSearchType = this.dataset.type;
+                    currentSearchMode = this.dataset.mode;
+                    
+                    switchSearchMode(currentSearchMode);
+                });
+            });
+        }
+
+        // ========== Switch Search Mode ==========
+        function switchSearchMode(mode) {
+            const datesGroups = ['group-date-in', 'group-date-out', 'group-personas'];
+            const hoursGroups = ['group-date-single', 'group-time-start', 'group-time-end'];
+
+            if (mode === 'dates') {
+                // Mostrar campos de fechas
+                datesGroups.forEach(id => document.getElementById(id).classList.remove('hidden'));
+                hoursGroups.forEach(id => document.getElementById(id).classList.add('hidden'));
+            } else {
+                // Mostrar campos de horas
+                datesGroups.forEach(id => document.getElementById(id).classList.add('hidden'));
+                hoursGroups.forEach(id => document.getElementById(id).classList.remove('hidden'));
+            }
+
+            // Limpiar error
+            hideSearchError();
+        }
+
+        // ========== Search Form ==========
+        function setupSearchForm() {
+            document.getElementById('searchForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const location = document.getElementById('searchLocation').value.trim();
+                let url = `pages/propiedades.html?tipo=${currentSearchType}`;
+
+                if (location) {
+                    url += `&ciudad=${encodeURIComponent(location)}`;
+                }
+
+                if (currentSearchMode === 'dates') {
+                    const dateIn = datepickerIn.selectedDates[0];
+                    const dateOut = datepickerOut.selectedDates[0];
+                    const personas = document.getElementById('searchPersonas').value;
+
+                    if (!dateIn || !dateOut) {
+                        showSearchError('Por favor selecciona las fechas de entrada y salida');
+                        return;
+                    }
+
+                    if (dateOut <= dateIn) {
+                        showSearchError('La fecha de salida debe ser después de la entrada');
+                        return;
+                    }
+
+                    url += `&entrada=${formatDate(dateIn)}`;
+                    url += `&salida=${formatDate(dateOut)}`;
+                    url += `&personas=${personas}`;
+
+                } else if (currentSearchMode === 'hours') {
+                    const date = datepickerSingle.selectedDates[0];
+                    const timeStart = document.getElementById('searchTimeStart').value;
+                    const timeEnd = document.getElementById('searchTimeEnd').value;
+
+                    if (!date) {
+                        showSearchError('Por favor selecciona la fecha');
+                        return;
+                    }
+
+                    if (!timeStart || !timeEnd) {
+                        showSearchError('Por favor selecciona hora de inicio y fin');
+                        return;
+                    }
+
+                    const [startH, startM] = timeStart.split(':').map(Number);
+                    const [endH, endM] = timeEnd.split(':').map(Number);
+                    const startMins = startH * 60 + startM;
+                    const endMins = endH * 60 + endM;
+
+                    if (endMins <= startMins) {
+                        showSearchError('La hora de fin debe ser después de la hora de inicio');
+                        return;
+                    }
+
+                    url += `&fecha=${formatDate(date)}`;
+                    url += `&hora_inicio=${timeStart}`;
+                    url += `&hora_fin=${timeEnd}`;
+                }
+
+                // Loading state
+                const btn = document.querySelector('.btn-search');
+                const btnText = document.getElementById('searchBtnText');
+                btn.disabled = true;
+                btnText.textContent = 'Buscando...';
+
+                // Redireccionar
+                setTimeout(() => {
+                    window.location.href = url;
+                }, 300);
+            });
+        }
+
+        // ========== Search Error ==========
+        function showSearchError(message) {
+            const errorDiv = document.getElementById('searchError');
+            const errorText = document.getElementById('searchErrorText');
+            errorText.textContent = message;
+            errorDiv.classList.add('show');
+        }
+
+        function hideSearchError() {
+            document.getElementById('searchError').classList.remove('show');
+        }
+
+        // ========== Format Date ==========
+        function formatDate(date) {
+            const y = date.getFullYear();
+            const m = (date.getMonth() + 1).toString().padStart(2, '0');
+            const d = date.getDate().toString().padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        // ========== Load Featured Properties ==========
+        async function loadFeaturedProperties() {
+            try {
+                const response = await fetch(`${API_URL}/api/properties/?limit=6`);
+                if (!response.ok) throw new Error('Error al cargar propiedades');
+                
+                const properties = await response.json();
+                displayProperties(properties);
+
+                // Actualizar estadística
+                document.getElementById('stat-properties').textContent = properties.length + '+';
+
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('propertiesGrid').innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 2rem; color: var(--text-light);">
+                        <i class="fa-solid fa-exclamation-circle" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                        <p>No se pudieron cargar las propiedades. Por favor intenta más tarde.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // ========== Display Properties ==========
+        function displayProperties(properties) {
+            const grid = document.getElementById('propertiesGrid');
+            
+            if (properties.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--text-light);">
+                        <i class="fa-solid fa-inbox" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                        <h3>No hay propiedades disponibles</h3>
+                        <p>Sé el primero en publicar tu espacio</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = properties.map(prop => createPropertyCard(prop)).join('');
+        }
+
+        // ========== Create Property Card ==========
+        function createPropertyCard(prop) {
+            const typeLabels = {
+                'hospedaje': 'Hospedaje',
+                'cancha': 'Cancha',
+                'oficina': 'Oficina',
+                'churrasquera': 'Churrasquera',
+                'salon_eventos': 'Salón',
+                'parqueo': 'Parqueo',
+                'deposito': 'Depósito',
+                'galpon': 'Galpón'
+            };
+
+            const defaultImage = 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80';
+            const image = prop.fotos && prop.fotos.length > 0 ? prop.fotos[0] : defaultImage;
+
+            let priceText = '';
+            if (prop.precio_noche) {
+                priceText = `Bs ${prop.precio_noche.toFixed(0)} <span class="property-price-unit">/noche</span>`;
+            } else if (prop.precio_hora) {
+                priceText = `Bs ${prop.precio_hora.toFixed(0)} <span class="property-price-unit">/hora</span>`;
+            } else if (prop.precio_mes) {
+                priceText = `Bs ${prop.precio_mes.toFixed(0)} <span class="property-price-unit">/mes</span>`;
+            } else {
+                priceText = 'Consultar';
+            }
+
+            const rating = prop.calificacion_promedio || 0;
+
+            return `
+                <a href="pages/detalle-propiedad.html?id=${prop.id}" class="property-card">
+                    <div class="property-image" style="background-image: url('${image}')">
+                        <span class="property-type-badge">${typeLabels[prop.tipo] || prop.tipo}</span>
+                    </div>
+                    <div class="property-details">
+                        <h3 class="property-title">${prop.titulo}</h3>
+                        <div class="property-location">
+                            <i class="fa-solid fa-location-dot"></i>
+                            ${prop.ciudad}
+                        </div>
+                        <div class="property-footer">
+                            <div class="property-price">${priceText}</div>
+                            ${rating > 0 ? `
+                                <div class="property-rating">
+                                    <i class="fa-solid fa-star"></i>
+                                    ${rating.toFixed(1)}
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                </a>
+            `;
+        }
+
+        // ========== Mobile Menu ==========
+        function setupMobileMenu() {
+            const toggle = document.getElementById('mobileToggle');
+            const nav = document.getElementById('mobileNav');
+
+            toggle.addEventListener('click', function() {
+                nav.classList.toggle('active');
+                const icon = this.querySelector('i');
+                icon.classList.toggle('fa-bars');
+                icon.classList.toggle('fa-times');
+                document.body.style.overflow = nav.classList.contains('active') ? 'hidden' : 'auto';
+            });
+
+            nav.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                    toggle.querySelector('i').classList.replace('fa-times', 'fa-bars');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+        }
+
+        // ========== Sticky Header ==========
+        function setupStickyHeader() {
+            window.addEventListener('scroll', function() {
+                const header = document.getElementById('header');
+                header.classList.toggle('scrolled', window.scrollY > 50);
+            });
+        }
+
+        // ========== Modal ==========
+        function setupModal() {
+            const modal = document.getElementById('registerModal');
+            
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && modal.classList.contains('active')) {
+                    closeRegisterModal();
+                }
+            });
+
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeRegisterModal();
+                }
+            });
+        }
+
+        function openRegisterModal() {
+            document.getElementById('registerModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeRegisterModal() {
+            document.getElementById('registerModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+    </script>
+</body>
+</html>
+

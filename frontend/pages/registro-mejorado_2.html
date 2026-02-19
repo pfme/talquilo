@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - T-ALQUILO</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- intl-tel-input para validación de teléfonos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/18.2.1/css/intlTelInput.css">
+    
+    <style>
+        :root {
+            --primary: #E84265;
+            --primary-dark: #C73557;
+            --text: #2C3E50;
+            --text-light: #7F8C8D;
+            --bg: #F8F9FA;
+            --border: #E0E6ED;
+            --success: #27AE60;
+            --error: #E74C3C;
+            --shadow: 0 4px 16px rgba(0,0,0,0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, rgba(232, 66, 101, 0.08), rgba(255, 90, 126, 0.08));
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+
+        .register-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            max-width: 480px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .register-header {
+            padding: 2rem;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .back-button {
+            position: absolute;
+            top: 1.5rem;
+            left: 1.5rem;
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: all 0.2s;
+        }
+
+        .back-button:hover {
+            color: var(--primary);
+            transform: translateX(-3px);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .register-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 0.5rem;
+        }
+
+        .register-subtitle {
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+        /* User Type Selection */
+        .user-type-selection {
+            padding: 2rem;
+            display: grid;
+            gap: 1rem;
+        }
+
+        .user-type-option {
+            padding: 1.5rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: start;
+            gap: 1rem;
+        }
+
+        .user-type-option:hover {
+            border-color: var(--primary);
+            background: rgba(232, 66, 101, 0.03);
+            transform: translateY(-2px);
+        }
+
+        .user-type-option.selected {
+            border-color: var(--primary);
+            background: rgba(232, 66, 101, 0.05);
+        }
+
+        .user-type-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary), #FF5A7E);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .user-type-info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.3rem;
+            color: var(--text);
+        }
+
+        .user-type-info p {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            line-height: 1.5;
+        }
+
+        /* Form Styles */
+        .register-form {
+            padding: 2rem;
+            display: none;
+        }
+
+        .register-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text);
+        }
+
+        .required {
+            color: var(--error);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(232, 66, 101, 0.1);
+        }
+
+        .form-control.error {
+            border-color: var(--error);
+        }
+
+        .form-control.success {
+            border-color: var(--success);
+        }
+
+        .input-icon {
+            position: relative;
+        }
+
+        .input-icon i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+        }
+
+        .input-icon .form-control {
+            padding-left: 2.8rem;
+        }
+
+        .error-message {
+            color: var(--error);
+            font-size: 0.8rem;
+            margin-top: 0.4rem;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .success-message {
+            color: var(--success);
+            font-size: 0.8rem;
+            margin-top: 0.4rem;
+            display: none;
+        }
+
+        .success-message.show {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-light);
+            font-size: 1rem;
+        }
+
+        .password-strength {
+            display: flex;
+            gap: 0.3rem;
+            margin-top: 0.5rem;
+        }
+
+        .strength-bar {
+            flex: 1;
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+
+        .strength-bar.active {
+            background: var(--success);
+        }
+
+        .checkbox-group {
+            display: flex;
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            line-height: 1.5;
+        }
+
+        .checkbox-group a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.9rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(232, 66, 101, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 1.5rem 0;
+            position: relative;
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .divider span {
+            background: white;
+            padding: 0 1rem;
+            color: var(--text-light);
+            font-size: 0.85rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-google {
+            background: white;
+            border: 2px solid var(--border);
+            color: var(--text);
+            padding: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .btn-google:hover {
+            background: var(--bg);
+            border-color: var(--primary);
+        }
+
+        .btn-google img {
+            width: 20px;
+            height: 20px;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .login-link a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* Tel Input Custom */
+        .iti {
+            width: 100%;
+        }
+
+        .iti__flag-container {
+            border-radius: 10px 0 0 10px;
+        }
+
+        /* Loading State */
+        .loading {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .register-container {
+                border-radius: 0;
+            }
+
+            .user-type-selection,
+            .register-form {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <!-- Header -->
+        <div class="register-header" style="position: relative;">
+            <button class="back-button" onclick="window.location.href='../index.html'">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            
+            <div class="logo">
+                <svg class="logo-icon" viewBox="0 0 100 100">
+                    <rect x="20" y="30" width="60" height="50" rx="10" fill="#E84265"/>
+                    <rect x="35" y="15" width="30" height="20" rx="5" fill="#E84265"/>
+                    <rect x="40" y="45" width="20" height="20" rx="3" fill="white"/>
+                </svg>
+                <span class="logo-text">T-ALQUILO</span>
+            </div>
+
+            <h1 class="register-title">Crear Cuenta</h1>
+            <p class="register-subtitle">Únete a la comunidad de T-ALQUILO</p>
+        </div>
+
+        <!-- Step 1: User Type Selection -->
+        <div class="user-type-selection" id="userTypeSelection">
+            <div class="user-type-option" onclick="selectUserType('usuario')">
+                <div class="user-type-icon">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                <div class="user-type-info">
+                    <h3>Soy Usuario</h3>
+                    <p>Quiero buscar y reservar espacios (hospedaje, canchas, oficinas)</p>
+                </div>
+            </div>
+
+            <div class="user-type-option" onclick="selectUserType('anfitrion')">
+                <div class="user-type-icon">
+                    <i class="fa-solid fa-building"></i>
+                </div>
+                <div class="user-type-info">
+                    <h3>Soy Anfitrión</h3>
+                    <p>Quiero publicar y alquilar mis espacios o propiedades</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 2: Registration Form -->
+        <form class="register-form" id="registerForm">
+            <!-- Google Sign In -->
+            <button type="button" class="btn btn-google" onclick="signInWithGoogle()">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
+                Continuar con Google
+            </button>
+
+            <div class="divider">
+                <span>o regístrate con email</span>
+            </div>
+
+            <!-- Full Name -->
+            <div class="form-group">
+                <label class="form-label">Nombre Completo <span class="required">*</span></label>
+                <div class="input-icon">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" class="form-control" id="fullName" placeholder="Juan Pérez" required>
+                </div>
+                <div class="error-message" id="fullNameError"></div>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+                <label class="form-label">Correo Electrónico <span class="required">*</span></label>
+                <div class="input-icon">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input type="email" class="form-control" id="email" placeholder="tu@email.com" required>
+                </div>
+                <div class="error-message" id="emailError"></div>
+                <div class="success-message" id="emailSuccess">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Email válido</span>
+                </div>
+            </div>
+
+            <!-- Phone -->
+            <div class="form-group">
+                <label class="form-label">Teléfono <span class="required">*</span></label>
+                <input type="tel" class="form-control" id="phone" placeholder="+591 70000000" required>
+                <div class="error-message" id="phoneError"></div>
+                <div class="success-message" id="phoneSuccess">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Teléfono válido</span>
+                </div>
+            </div>
+
+            <!-- Password -->
+            <div class="form-group">
+                <label class="form-label">Contraseña <span class="required">*</span></label>
+                <div class="input-icon">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" class="form-control" id="password" placeholder="Mínimo 8 caracteres" required>
+                    <button type="button" class="password-toggle" onclick="togglePassword('password')">
+                        <i class="far fa-eye"></i>
+                    </button>
+                </div>
+                <div class="password-strength">
+                    <div class="strength-bar"></div>
+                    <div class="strength-bar"></div>
+                    <div class="strength-bar"></div>
+                    <div class="strength-bar"></div>
+                </div>
+                <div class="error-message" id="passwordError"></div>
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="form-group">
+                <label class="form-label">Confirmar Contraseña <span class="required">*</span></label>
+                <div class="input-icon">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" class="form-control" id="confirmPassword" placeholder="Repetir contraseña" required>
+                    <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword')">
+                        <i class="far fa-eye"></i>
+                    </button>
+                </div>
+                <div class="error-message" id="confirmPasswordError"></div>
+            </div>
+
+            <!-- Terms -->
+            <div class="checkbox-group">
+                <input type="checkbox" id="terms" required>
+                <label for="terms">
+                    Acepto los <a href="#">Términos de Servicio</a> y la <a href="#">Política de Privacidad</a>
+                </label>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="btn btn-primary" id="submitBtn">
+                <span id="btnText">Crear mi Cuenta</span>
+            </button>
+
+            <p class="login-link">
+                ¿Ya tienes cuenta? <a href="login.html">Iniciar Sesión</a>
+            </p>
+        </form>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/18.2.1/js/intlTelInput.min.js"></script>
+    <script>
+        // ==================== GLOBAL STATE ====================
+        let selectedUserType = null;
+        let phoneInput = null;
+
+        // ==================== USER TYPE SELECTION ====================
+        function selectUserType(type) {
+            selectedUserType = type;
+            
+            // Hide selection, show form
+            document.getElementById('userTypeSelection').style.display = 'none';
+            document.getElementById('registerForm').classList.add('active');
+            
+            // Update title based on type
+            const subtitle = type === 'usuario' 
+                ? 'Regístrate para buscar y reservar espacios'
+                : 'Regístrate para publicar tus espacios';
+            document.querySelector('.register-subtitle').textContent = subtitle;
+        }
+
+        // ==================== PHONE INPUT INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            const phoneInputField = document.querySelector("#phone");
+            phoneInput = window.intlTelInput(phoneInputField, {
+                preferredCountries: ['bo', 'ar', 'br', 'pe', 'cl'],
+                separateDialCode: true,
+                utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/18.2.1/js/utils.js",
+            });
+        });
+
+        // ==================== EMAIL VALIDATION ====================
+        async function validateEmail(email) {
+            // Basic format check
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                return { valid: false, message: 'Formato de email inválido' };
+            }
+
+            // Check for common typos
+            const commonDomains = ['gmail.com', 'hotmail.com', 'yahoo.com', 'outlook.com'];
+            const domain = email.split('@')[1];
+            
+            // Disposable email check (basic)
+            const disposableDomains = ['tempmail.com', '10minutemail.com', 'guerrillamail.com'];
+            if (disposableDomains.includes(domain)) {
+                return { valid: false, message: 'No se permiten emails temporales' };
+            }
+
+            // Optional: Call API to verify email exists (requires backend)
+            // const response = await fetch(`/api/verify-email?email=${email}`);
+            // const data = await response.json();
+            // return data;
+
+            return { valid: true };
+        }
+
+        // ==================== PHONE VALIDATION ====================
+        function validatePhone() {
+            if (!phoneInput) return false;
+            
+            const isValid = phoneInput.isValidNumber();
+            const phoneError = document.getElementById('phoneError');
+            const phoneSuccess = document.getElementById('phoneSuccess');
+            const phoneField = document.getElementById('phone');
+
+            if (!isValid) {
+                phoneField.classList.add('error');
+                phoneField.classList.remove('success');
+                phoneError.textContent = 'Número de teléfono inválido para el país seleccionado';
+                phoneError.classList.add('show');
+                phoneSuccess.classList.remove('show');
+                return false;
+            } else {
+                phoneField.classList.remove('error');
+                phoneField.classList.add('success');
+                phoneError.classList.remove('show');
+                phoneSuccess.classList.add('show');
+                return true;
+            }
+        }
+
+        // ==================== PASSWORD STRENGTH ====================
+        function checkPasswordStrength(password) {
+            let strength = 0;
+            
+            if (password.length >= 8) strength++;
+            if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+            if (password.match(/[0-9]/)) strength++;
+            if (password.match(/[^a-zA-Z0-9]/)) strength++;
+
+            const bars = document.querySelectorAll('.strength-bar');
+            bars.forEach((bar, index) => {
+                if (index < strength) {
+                    bar.classList.add('active');
+                } else {
+                    bar.classList.remove('active');
+                }
+            });
+
+            return strength;
+        }
+
+        // ==================== TOGGLE PASSWORD VISIBILITY ====================
+        function togglePassword(fieldId) {
+            const field = document.getElementById(fieldId);
+            const icon = field.nextElementSibling.querySelector('i');
+            
+            if (field.type === 'password') {
+                field.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                field.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        // ==================== REAL-TIME VALIDATIONS ====================
+        document.getElementById('email').addEventListener('blur', async function() {
+            const email = this.value;
+            const emailError = document.getElementById('emailError');
+            const emailSuccess = document.getElementById('emailSuccess');
+            
+            const validation = await validateEmail(email);
+            
+            if (!validation.valid) {
+                this.classList.add('error');
+                this.classList.remove('success');
+                emailError.textContent = validation.message;
+                emailError.classList.add('show');
+                emailSuccess.classList.remove('show');
+            } else {
+                this.classList.remove('error');
+                this.classList.add('success');
+                emailError.classList.remove('show');
+                emailSuccess.classList.add('show');
+            }
+        });
+
+        document.getElementById('phone').addEventListener('blur', validatePhone);
+
+        document.getElementById('password').addEventListener('input', function() {
+            checkPasswordStrength(this.value);
+        });
+
+        document.getElementById('confirmPassword').addEventListener('input', function() {
+            const password = document.getElementById('password').value;
+            const confirmPasswordError = document.getElementById('confirmPasswordError');
+            
+            if (this.value !== password) {
+                this.classList.add('error');
+                confirmPasswordError.textContent = 'Las contraseñas no coinciden';
+                confirmPasswordError.classList.add('show');
+            } else {
+                this.classList.remove('error');
+                confirmPasswordError.classList.remove('show');
+            }
+        });
+
+        // ==================== GOOGLE SIGN IN ====================
+        async function signInWithGoogle() {
+            // Aquí implementarías OAuth con Google
+            // Ejemplo con Firebase:
+            /*
+            const provider = new firebase.auth.GoogleAuthProvider();
+            try {
+                const result = await firebase.auth().signInWithPopup(provider);
+                const user = result.user;
+                // Enviar al backend
+                await fetch('/api/auth/google', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: user.email,
+                        name: user.displayName,
+                        googleId: user.uid,
+                        userType: selectedUserType
+                    })
+                });
+                window.location.href = '/dashboard';
+            } catch (error) {
+                console.error(error);
+            }
+            */
+            alert('Integración con Google OAuth en desarrollo.\nEn producción, esto abrirá el login de Google.');
+        }
+
+        // ==================== FORM SUBMISSION ====================
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            // Validate all fields
+            const fullName = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const terms = document.getElementById('terms').checked;
+
+            // Check phone validity
+            if (!validatePhone()) {
+                return;
+            }
+
+            // Get full phone number with country code
+            const fullPhone = phoneInput.getNumber();
+
+            // Check email
+            const emailValidation = await validateEmail(email);
+            if (!emailValidation.valid) {
+                alert(emailValidation.message);
+                return;
+            }
+
+            // Check passwords match
+            if (password !== confirmPassword) {
+                alert('Las contraseñas no coinciden');
+                return;
+            }
+
+            // Check terms
+            if (!terms) {
+                alert('Debes aceptar los términos y condiciones');
+                return;
+            }
+
+            // Show loading
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = document.getElementById('btnText');
+            submitBtn.disabled = true;
+            btnText.innerHTML = '<div class="loading"></div> Registrando...';
+
+            // Send to backend
+            try {
+                const response = await fetch('https://api.talquilo.lat/api/users/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        full_name: fullName,
+                        email: email,
+                        password: password,
+                        phone: fullPhone,
+                        role: selectedUserType === 'usuario' ? 'inquilino' : 'propietario'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    alert('¡Registro exitoso! Redirigiendo al login...');
+                    window.location.href = 'login.html';
+                } else {
+                    alert(data.detail || 'Error en el registro');
+                    submitBtn.disabled = false;
+                    btnText.textContent = 'Crear mi Cuenta';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error de conexión. Intenta de nuevo.');
+                submitBtn.disabled = false;
+                btnText.textContent = 'Crear mi Cuenta';
+            }
+        });
+    </script>
+</body>
+</html>

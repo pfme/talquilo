@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
+    <title>Propiedades - T-ALQUILO</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #E84265;
+            --primary-dark: #C73557;
+            --primary-light: #FF5A7E;
+            --secondary-color: #2C3E50;
+            --accent-color: #3498DB;
+            --success-color: #27AE60;
+            --light-bg: #F8F9FA;
+            --dark-text: #2C3E50;
+            --gray-text: #7F8C8D;
+            --border-color: #E0E6ED;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+            --shadow-md: 0 5px 20px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--light-bg);
+            color: var(--dark-text);
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            gap: 12px;
+        }
+
+        .logo-text {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .back-link {
+            color: var(--gray-text);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .back-link:hover {
+            color: var(--primary-color);
+        }
+
+        /* Category Tabs */
+        .category-nav {
+            background: white;
+            border-bottom: 1px solid var(--border-color);
+            padding: 0;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .category-nav::-webkit-scrollbar { display: none; }
+
+        .category-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .category-tab {
+            padding: 1rem 1.5rem;
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+            color: var(--gray-text);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .category-tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        .category-tab:hover {
+            color: var(--primary-color);
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1280px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Filters */
+        .filters-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .filter-input {
+            width: 100%;
+            padding: 0.6rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .filter-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .btn-filter {
+            padding: 0.6rem 1.5rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-filter:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Results Header */
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .results-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .results-count {
+            color: var(--gray-text);
+        }
+
+        /* Properties Grid */
+        .properties-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .property-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .property-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .property-image {
+            height: 220px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .property-badges {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 0.4rem 0.8rem;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-tipo {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .property-details {
+            padding: 1.5rem;
+        }
+
+        .property-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .property-location {
+            color: var(--gray-text);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .property-features {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            color: var(--gray-text);
+            font-size: 0.9rem;
+        }
+
+        .property-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .property-price {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .property-price span {
+            font-size: 0.85rem;
+            color: var(--gray-text);
+            font-weight: normal;
+        }
+
+        .property-rating {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--border-color);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .properties-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filters-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="nav-container">
+            <a href="../index.html" class="logo">
+                <svg width="45" height="45" viewBox="0 0 100 100">
+                    <rect x="20" y="30" width="60" height="50" rx="10" fill="#E84265"/>
+                    <rect x="35" y="15" width="30" height="20" rx="5" fill="#E84265"/>
+                    <rect x="40" y="45" width="20" height="20" rx="3" fill="white"/>
+                </svg>
+                <span class="logo-text">T-ALQUILO</span>
+            </a>
+            <a href="../index.html" class="back-link">
+                ← Volver al inicio
+            </a>
+        </div>
+    </header>
+
+    <!-- Category Navigation -->
+    <nav class="category-nav">
+        <div class="category-container">
+            <a href="?cat=todas" class="category-tab" data-cat="todas">
+                <span>🏘️</span> Todas
+            </a>
+            <a href="?cat=hospedaje" class="category-tab" data-cat="hospedaje">
+                <span>🏠</span> Hospedaje
+            </a>
+            <a href="?cat=cancha" class="category-tab" data-cat="cancha">
+                <span>⚽</span> Canchas
+            </a>
+            <a href="?cat=churrasquera" class="category-tab" data-cat="churrasquera">
+                <span>🍖</span> Churrasqueras
+            </a>
+            <a href="?cat=fraternidad" class="category-tab" data-cat="fraternidad">
+                <span>🎉</span> Eventos
+            </a>
+            <a href="?cat=parqueo" class="category-tab" data-cat="parqueo">
+                <span>🚗</span> Parqueos
+            </a>
+            <a href="?cat=deposito" class="category-tab" data-cat="deposito">
+                <span>📦</span> Depósitos
+            </a>
+            <a href="?cat=galpon" class="category-tab" data-cat="galpon">
+                <span>🏭</span> Galpones
+            </a>
+            <a href="?cat=oficina" class="category-tab" data-cat="oficina">
+                <span>💼</span> Oficinas
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        <!-- Filters -->
+        <section class="filters-section">
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label>Ciudad</label>
+                    <input type="text" id="filterCiudad" class="filter-input" placeholder="Ej: La Paz">
+                </div>
+                <div class="filter-group">
+                    <label>Precio Mínimo (Bs)</label>
+                    <input type="number" id="filterPrecioMin" class="filter-input" placeholder="0">
+                </div>
+                <div class="filter-group">
+                    <label>Precio Máximo (Bs)</label>
+                    <input type="number" id="filterPrecioMax" class="filter-input" placeholder="10000">
+                </div>
+                <div class="filter-group" style="display: flex; align-items: flex-end;">
+                    <button class="btn-filter" onclick="aplicarFiltros()">🔍 Buscar</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Header -->
+        <div class="results-header">
+            <h1 class="results-title" id="resultsTitle">Todas las Propiedades</h1>
+            <p class="results-count" id="resultsCount">Cargando...</p>
+        </div>
+
+        <!-- Loading State -->
+        <div class="loading" id="loadingState">
+            <div class="spinner"></div>
+            <p>Cargando propiedades...</p>
+        </div>
+
+        <!-- Properties Grid -->
+        <div class="properties-grid" id="propertiesGrid" style="display: none;"></div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState" style="display: none;">
+            <div class="empty-state-icon">🔍</div>
+            <h2>No se encontraron propiedades</h2>
+            <p>Intenta cambiar los filtros o buscar en otra ciudad</p>
+        </div>
+    </main>
+
+    <script>
+        // ==========================================
+        // CONFIGURACIÓN
+        // ==========================================
+        const API_URL = window.location.origin;
+
+        const CATEGORIAS = {
+            todas: { nombre: 'Todas las Propiedades', icono: '🏘️' },
+            hospedaje: { nombre: 'Hospedaje', icono: '🏠', precioLabel: 'noche' },
+            cancha: { nombre: 'Canchas Deportivas', icono: '⚽', precioLabel: 'hora' },
+            churrasquera: { nombre: 'Churrasqueras', icono: '🍖', precioLabel: 'día' },
+            fraternidad: { nombre: 'Salones de Eventos', icono: '🎉', precioLabel: 'evento' },
+            parqueo: { nombre: 'Parqueos', icono: '🚗', precioLabel: 'mes' },
+            deposito: { nombre: 'Depósitos', icono: '📦', precioLabel: 'mes' },
+            galpon: { nombre: 'Galpones', icono: '🏭', precioLabel: 'mes' },
+            oficina: { nombre: 'Oficinas/Cowork', icono: '💼', precioLabel: 'mes' }
+        };
+
+        // ==========================================
+        // ESTADO GLOBAL
+        // ==========================================
+        let currentCategory = 'todas';
+        let allProperties = [];
+
+        // ==========================================
+        // INICIALIZACIÓN
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            // Leer categoría de la URL
+            const urlParams = new URLSearchParams(window.location.search);
+            currentCategory = urlParams.get('cat') || 'todas';
+            
+            // Marcar tab activo
+            activarTab(currentCategory);
+            
+            // Cargar propiedades
+            cargarPropiedades();
+        });
+
+        // ==========================================
+        // ACTIVAR TAB
+        // ==========================================
+        function activarTab(categoria) {
+            document.querySelectorAll('.category-tab').forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.dataset.cat === categoria) {
+                    tab.classList.add('active');
+                }
+            });
+            
+            // Actualizar título
+            const config = CATEGORIAS[categoria];
+            document.getElementById('resultsTitle').textContent = config.nombre;
+        }
+
+        // ==========================================
+        // CARGAR PROPIEDADES
+        // ==========================================
+        async function cargarPropiedades() {
+            mostrarLoading(true);
+            
+            try {
+                // Construir URL con filtros
+                let url = `${API_URL}/api/properties/`;
+                
+                const params = new URLSearchParams();
+                
+                // Filtro de categoría
+                if (currentCategory !== 'todas') {
+                    params.append('tipo', currentCategory);
+                }
+                
+                // Filtros adicionales
+                const ciudad = document.getElementById('filterCiudad').value.trim();
+                if (ciudad) params.append('ciudad', ciudad);
+                
+                const precioMin = document.getElementById('filterPrecioMin').value;
+                if (precioMin) params.append('precio_min', precioMin);
+                
+                const precioMax = document.getElementById('filterPrecioMax').value;
+                if (precioMax) params.append('precio_max', precioMax);
+                
+                if (params.toString()) {
+                    url += '?' + params.toString();
+                }
+                
+                console.log('Fetching:', url);
+                
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error('Error al cargar propiedades');
+                }
+                
+                allProperties = await response.json();
+                
+                mostrarPropiedades(allProperties);
+                
+            } catch (error) {
+                console.error('Error:', error);
+                mostrarError('Error al cargar propiedades. Intenta de nuevo.');
+            } finally {
+                mostrarLoading(false);
+            }
+        }
+
+        // ==========================================
+        // MOSTRAR PROPIEDADES
+        // ==========================================
+        function mostrarPropiedades(propiedades) {
+            const grid = document.getElementById('propertiesGrid');
+            const emptyState = document.getElementById('emptyState');
+            const resultsCount = document.getElementById('resultsCount');
+            
+            if (propiedades.length === 0) {
+                grid.style.display = 'none';
+                emptyState.style.display = 'block';
+                resultsCount.textContent = '0 resultados';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            grid.style.display = 'grid';
+            resultsCount.textContent = `${propiedades.length} resultado${propiedades.length !== 1 ? 's' : ''}`;
+            
+            grid.innerHTML = propiedades.map(prop => crearCardPropiedad(prop)).join('');
+        }
+
+        // ==========================================
+        // CREAR CARD DE PROPIEDAD
+        // ==========================================
+        function crearCardPropiedad(prop) {
+            const categoria = CATEGORIAS[prop.tipo] || {};
+            
+            // Determinar precio a mostrar
+            let precioTexto = 'Consultar';
+            let precioLabel = '';
+            
+            if (prop.precio_hora) {
+                precioTexto = `Bs ${prop.precio_hora}`;
+                precioLabel = '/hora';
+            } else if (prop.precio_noche) {
+                precioTexto = `Bs ${prop.precio_noche}`;
+                precioLabel = '/noche';
+            } else if (prop.precio_mes) {
+                precioTexto = `Bs ${prop.precio_mes}`;
+                precioLabel = '/mes';
+            }
+            
+            // Primera foto o placeholder
+            const foto = prop.fotos && prop.fotos.length > 0 
+                ? prop.fotos[0] 
+                : `https://placehold.co/400x250/E84265/FFFFFF?text=${encodeURIComponent(prop.tipo)}`;
+            
+            return `
+                <div class="property-card" onclick="verDetalle('${prop.id}')">
+                    <div class="property-image" style="background-image: url('${foto}')">
+                        <div class="property-badges">
+                            <span class="badge badge-tipo">${categoria.icono} ${categoria.nombre || prop.tipo}</span>
+                        </div>
+                    </div>
+                    <div class="property-details">
+                        <h3 class="property-title">${prop.titulo}</h3>
+                        <div class="property-location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            ${prop.ciudad}${prop.zona ? ', ' + prop.zona : ''}
+                        </div>
+                        <div class="property-footer">
+                            <div class="property-price">
+                                ${precioTexto}
+                                <span>${precioLabel}</span>
+                            </div>
+                            <div class="property-rating">
+                                <span style="color: #F39C12;">⭐</span>
+                                <span>${prop.calificacion} (${prop.total_resenas})</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // VER DETALLE
+        // ==========================================
+        function verDetalle(id) {
+            window.location.href = `propiedad-detalle.html?id=${id}`;
+        }
+
+        // ==========================================
+        // APLICAR FILTROS
+        // ==========================================
+        function aplicarFiltros() {
+            cargarPropiedades();
+        }
+
+        // ==========================================
+        // UTILIDADES
+        // ==========================================
+        function mostrarLoading(mostrar) {
+            document.getElementById('loadingState').style.display = mostrar ? 'block' : 'none';
+            document.getElementById('propertiesGrid').style.display = mostrar ? 'none' : 'grid';
+        }
+
+        function mostrarError(mensaje) {
+            alert(mensaje);
+        }
+    </script>
+</body>
+</html>
+```
+

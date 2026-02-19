@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Publicar - T-ALQUILO</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 2rem; text-align: center; }
+        .container { max-width: 1200px; margin: 3rem auto; padding: 0 2rem; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2rem; }
+        .card { background: white; padding: 2.5rem; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); cursor: pointer; transition: all 0.3s; border: 3px solid transparent; }
+        .card:hover { transform: translateY(-8px); box-shadow: 0 12px 40px rgba(0,0,0,0.15); border-color: #667eea; }
+        .card-icon { font-size: 4rem; margin-bottom: 1rem; }
+        .card h3 { color: #333; margin-bottom: 1rem; font-size: 1.5rem; }
+        .card p { color: #666; margin-bottom: 1.5rem; line-height: 1.6; }
+        .card ul { list-style: none; }
+        .card ul li { padding: 0.5rem 0; color: #555; }
+        .card ul li:before { content: "✓"; color: #4caf50; font-weight: bold; margin-right: 0.5rem; }
+        .btn-back { display: inline-block; margin: 2rem auto; padding: 1rem 2rem; background: #667eea; color: white; text-decoration: none; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>¿Qué querés publicar hoy?</h1>
+        <p>Elegí la categoría que mejor se adapte a lo que ofrecés</p>
+    </div>
+    
+    <div class="container">
+        <div class="grid">
+            <div class="card" onclick="publicar('espacio')">
+                <div class="card-icon">🏢</div>
+                <h3>Espacios Físicos</h3>
+                <p>Alquilá propiedades, locales comerciales o espacios para eventos</p>
+                <ul>
+                    <li>Hospedajes y departamentos</li>
+                    <li>Oficinas y espacios de trabajo</li>
+                    <li>Canchas deportivas</li>
+                    <li>Salones para eventos</li>
+                    <li>Depósitos y galpones</li>
+                    <li>Parqueos</li>
+                    <li>Churrasqueras y quinchos</li>
+                </ul>
+            </div>
+            
+            <div class="card" onclick="publicar('objeto')">
+                <div class="card-icon">📦</div>
+                <h3>Objetos y Equipos</h3>
+                <p>Alquilá herramientas, equipos o productos especializados</p>
+                <ul>
+                    <li>Equipos médicos</li>
+                    <li>Herramientas profesionales</li>
+                    <li>Electrónicos y gadgets</li>
+                    <li>Electrodomésticos</li>
+                    <li>Muebles y decoración</li>
+                    <li>Vehículos y motores</li>
+                    <li>Otros productos</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div style="text-align: center;">
+            <a href="dashboard-propietario.html" class="btn-back">← Volver al Dashboard</a>
+        </div>
+    </div>
+    
+    <script>
+        const token = localStorage.getItem('access_token');
+        if (!token) {
+            alert('Debes iniciar sesión primero');
+            window.location.href = 'login.html';
+        }
+        
+        function publicar(tipo) {
+            if (tipo === 'espacio') {
+                window.location.href = 'publicar-espacio.html';
+            } else {
+                window.location.href = 'publicar-objeto.html';
+            }
+        }
+    </script>
+</body>
+</html>

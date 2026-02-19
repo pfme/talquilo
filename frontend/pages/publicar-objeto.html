@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Publicar Objeto - T-ALQUILO</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 2rem auto; background: white; padding: 3rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        h1 { color: #333; margin-bottom: 2rem; }
+        .form-group { margin-bottom: 1.5rem; }
+        label { display: block; margin-bottom: 0.5rem; font-weight: bold; color: #555; }
+        input, select, textarea { width: 100%; padding: 0.75rem; border: 2px solid #ddd; border-radius: 8px; font-size: 1rem; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: #667eea; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .btn { background: #667eea; color: white; padding: 1rem 2rem; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; width: 100%; margin-top: 1rem; }
+        .btn:hover { background: #5568d3; }
+        .btn:disabled { background: #ccc; cursor: not-allowed; }
+        #preview { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 0.5rem; margin-top: 1rem; }
+        #preview img { width: 100%; height: 100px; object-fit: cover; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📦 Publicar Objeto o Equipo</h1>
+        
+        <form id="formObjeto">
+            <div class="form-group">
+                <label>Tipo de Objeto *</label>
+                <select id="tipo" required>
+                    <option value="">Seleccionar...</option>
+                    <option value="equipos_medicos">Equipos Médicos</option>
+                    <option value="herramientas">Herramientas</option>
+                    <option value="electronicos">Electrónicos</option>
+                    <option value="electrodomesticos">Electrodomésticos</option>
+                    <option value="muebles">Muebles</option>
+                    <option value="motores">Vehículos/Motores</option>
+                    <option value="miscelaneos">Otros</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Título de la Publicación * (mínimo 10 caracteres)</label>
+                <input type="text" id="titulo" placeholder="Ej: Taladro eléctrico profesional Bosch" required minlength="10">
+            </div>
+            
+            <div class="form-group">
+                <label>Descripción</label>
+                <textarea id="descripcion" rows="4" placeholder="Describe el producto, estado, características..."></textarea>
+            </div>
+            
+            <div class="grid">
+                <div class="form-group">
+                    <label>Ciudad *</label>
+                    <input type="text" id="ciudad" placeholder="Santa Cruz" required>
+                </div>
+                <div class="form-group">
+                    <label>Zona</label>
+                    <input type="text" id="zona" placeholder="Centro">
+                </div>
+            </div>
+            
+            <h3 style="margin: 2rem 0 1rem;">📸 Fotos</h3>
+            <div class="form-group">
+                <label>Imágenes del Producto</label>
+                <input type="file" id="fotos" multiple accept="image/*" style="padding: 0.5rem;">
+                <div id="preview"></div>
+            </div>
+            
+            <h3 style="margin: 2rem 0 1rem;">💰 Precios</h3>
+            
+            <div class="grid">
+                <div class="form-group">
+                    <label>Precio por Hora (Bs)</label>
+                    <input type="number" id="precio_hora" min="0" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Precio por Día (Bs)</label>
+                    <input type="number" id="precio_dia" min="0" step="0.01">
+                </div>
+            </div>
+            
+            <div class="grid">
+                <div class="form-group">
+                    <label>Precio por Semana (Bs)</label>
+                    <input type="number" id="precio_semana" min="0" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Precio por Mes (Bs)</label>
+                    <input type="number" id="precio_mes" min="0" step="0.01">
+                </div>
+            </div>
+            
+            <button type="submit" class="btn" id="btnSubmit">Publicar Objeto</button>
+        </form>
+    </div>
+    
+    <script>
+        const API_URL = window.location.origin;
+        const token = localStorage.getItem('access_token');
+        
+        if (!token) {
+            alert('Debes iniciar sesión');
+            window.location.href = 'login.html';
+        }
+        
+        // Preview de fotos
+        document.getElementById('fotos').addEventListener('change', function(e) {
+            const preview = document.getElementById('preview');
+            preview.innerHTML = '';
+            
+            Array.from(e.target.files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    preview.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            });
+        });
+        
+        // Submit del formulario
+        document.getElementById('formObjeto').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const btn = document.getElementById('btnSubmit');
+            btn.disabled = true;
+            btn.textContent = 'Publicando...';
+            
+            try {
+                // 1. Subir fotos primero (si hay)
+                const fotosInput = document.getElementById('fotos');
+                const uploadedUrls = [];
+                
+                if (fotosInput.files.length > 0) {
+                    for (const file of fotosInput.files) {
+                        const fd = new FormData();
+                        fd.append('file', file);
+                        
+                        const resUpload = await fetch(`${API_URL}/api/uploads/`, {
+                            method: 'POST',
+                            headers: { 'Authorization': `Bearer ${token}` },
+                            body: fd
+                        });
+                        
+                        if (resUpload.ok) {
+                            const dataUpload = await resUpload.json();
+                            uploadedUrls.push(dataUpload.url);
+                        }
+                    }
+                }
+                
+                // 2. Crear la publicación
+                const data = {
+                    tipo: document.getElementById('tipo').value,
+                    titulo: document.getElementById('titulo').value,
+                    descripcion: document.getElementById('descripcion').value || null,
+                    ciudad: document.getElementById('ciudad').value,
+                    zona: document.getElementById('zona').value || null,
+                    precio_hora: parseFloat(document.getElementById('precio_hora').value) || null,
+                    precio_dia: parseFloat(document.getElementById('precio_dia').value) || null,
+                    precio_semana: parseFloat(document.getElementById('precio_semana').value) || null,
+                    precio_mes: parseFloat(document.getElementById('precio_mes').value) || null,
+                    fotos: uploadedUrls,
+                    activo: true
+                };
+                
+                const response = await fetch(`${API_URL}/api/properties/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    alert('✅ Objeto publicado exitosamente');
+                    window.location.href = 'dashboard-propietario.html';
+                } else {
+                    const error = await response.json();
+                    const errorMsg = typeof error.detail === 'string' ? error.detail : JSON.stringify(error.detail);
+                    alert('❌ Error: ' + errorMsg);
+                    btn.disabled = false;
+                    btn.textContent = 'Publicar Objeto';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ Error de conexión');
+                btn.disabled = false;
+                btn.textContent = 'Publicar Objeto';
+            }
+        });
+    </script>
+</body>
+</html>

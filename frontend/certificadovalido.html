@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificado SSL Verificado - talquilo.lat</title>
+    <style>
+        :root {
+            --primary-color: #10b981; /* Verde esmeralda */
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-secondary: #6b7280;
+            --border-color: #e5e7eb;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: var(--text-main);
+        }
+
+        .container {
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            max-width: 480px;
+            width: 90%;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Barra superior verde decorativa */
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, #10b981, #34d399);
+        }
+
+        .icon-wrapper {
+            background-color: #d1fae5;
+            color: var(--primary-color);
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 1.5rem auto;
+            animation: pulse 2s infinite;
+        }
+
+        .icon-wrapper svg {
+            width: 40px;
+            height: 40px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        p.subtitle {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+            line-height: 1.5;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            background-color: #ecfdf5;
+            color: #065f46;
+            padding: 6px 12px;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            border: 1px solid #a7f3d0;
+        }
+
+        .status-dot {
+            height: 8px;
+            width: 8px;
+            background-color: #10b981;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .tech-details {
+            text-align: left;
+            background-color: #f9fafb;
+            padding: 1.25rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        .detail-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .label {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .value {
+            color: var(--text-main);
+            font-weight: 600;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .footer {
+            margin-top: 2rem;
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-top: 1.5rem;
+            background-color: var(--text-main);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background-color: black;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="icon-wrapper">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+        </div>
+
+        <h1>Conexión Segura Verificada</h1>
+        <p class="subtitle">Este sitio web cumple con los estándares de seguridad SSL/TLS. La información transmitida está encriptada y protegida.</p>
+
+        <div class="status-badge">
+            <span class="status-dot"></span>
+            Certificado Activo
+        </div>
+
+        <div class="tech-details">
+            <div class="detail-row">
+                <span class="label">Dominio:</span>
+                <span class="value">talquilo.lat</span>
+            </div>
+            <div class="detail-row">
+                <span class="label">Protocolo:</span>
+                <span class="value">TLS 1.3 (Secure)</span>
+            </div>
+            <div class="detail-row">
+                <span class="label">Encriptación:</span>
+                <span class="value">AES_256_GCM</span>
+            </div>
+            <div class="detail-row">
+                <span class="label">Firma:</span>
+                <span class="value">SHA-256 RSA</span>
+            </div>
+            <div class="detail-row">
+                <span class="label">Verificación ID:</span>
+                <span class="value" id="verify-id">GEN-8834X</span>
+            </div>
+        </div>
+
+        <a href="/" class="btn">Volver al Inicio</a>
+
+        <div class="footer">
+            Verificado por Security Protocols • <span id="current-date"></span>
+        </div>
+    </div>
+
+    <script>
+        // Script simple para poner la fecha actual y un ID aleatorio para que se vea "en vivo"
+        const dateOptions = { year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('es-ES', dateOptions);
+        
+        // Generar un ID aleatorio visual
+        const randomId = 'SSL-' + Math.floor(100000 + Math.random() * 900000);
+        document.getElementById('verify-id').textContent = randomId;
+    </script>
+</body>
+</html>

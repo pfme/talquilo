@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
+    <title>Reserva de Canchas - T-ALQUILO</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-color: #27AE60;
+            /* Verde deportivo */
+            --primary-dark: #219150;
+            --primary-light: #2ECC71;
+            --secondary-color: #2C3E50;
+            --accent-color: #F1C40F;
+            --light-bg: #F0F3F4;
+            --dark-text: #2C3E50;
+            --gray-text: #7F8C8D;
+            --border-color: #BDC3C7;
+            --shadow-sm: 0 2px 5px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 5px 15px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--light-bg);
+            color: var(--dark-text);
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            gap: 12px;
+        }
+
+        .logo-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark-text);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-color);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('https://images.unsplash.com/photo-1529900748604-07564a03e7a6?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 4rem 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .hero p {
+            font-size: 1.4rem;
+            opacity: 0.95;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Sports Filters */
+        .sports-filter {
+            max-width: 1000px;
+            margin: -3rem auto 2rem;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 50px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 1rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .sport-btn {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 15px;
+            transition: all 0.3s;
+            color: var(--gray-text);
+        }
+
+        .sport-btn:hover,
+        .sport-btn.active {
+            background: rgba(39, 174, 96, 0.1);
+            color: var(--primary-color);
+            transform: translateY(-5px);
+        }
+
+        .sport-icon {
+            font-size: 1.8rem;
+        }
+
+        .sport-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* Main Grid */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 2rem 3rem;
+        }
+
+        .grid-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .courts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        /* Court Card */
+        .court-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            position: relative;
+        }
+
+        .court-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .court-image {
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .court-price {
+            position: absolute;
+            bottom: 1rem;
+            right: 1rem;
+            background: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+            color: var(--secondary-color);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .court-content {
+            padding: 1.5rem;
+        }
+
+        .court-type {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .court-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            line-height: 1.3;
+        }
+
+        .court-location {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--gray-text);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .court-features {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.85rem;
+            color: var(--secondary-color);
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 4rem;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: white;
+            border-radius: 20px;
+            margin-top: 2rem;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            color: var(--gray-text);
+            margin-bottom: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .sports-filter {
+                overflow-x: auto;
+                justify-content: flex-start;
+                border-radius: 15px;
+                margin-left: 1rem;
+                margin-right: 1rem;
+                padding: 1rem;
+            }
+
+            .sport-btn {
+                min-width: 80px;
+            }
+
+            .courts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="/" class="logo">
+                <!-- Usar el mismo logo pero con color verde -->
+                <svg width="45" height="45" viewBox="0 0 100 100">
+                    <rect x="20" y="30" width="60" height="50" rx="10" fill="#27AE60" />
+                    <rect x="35" y="15" width="30" height="20" rx="5" fill="#27AE60" />
+                    <rect x="40" y="45" width="20" height="20" rx="3" fill="white" />
+                </svg>
+                <span class="logo-text">T-ALQUILO</span>
+            </a>
+            <nav class="nav-links">
+                <a href="/"><i class="fas fa-home"></i> Inicio</a>
+                <a href="/pages/propiedades.html"><i class="fas fa-building"></i> Propiedades</a>
+                <a href="/pages/canchas.html" style="color: var(--primary-color);"><i class="fas fa-futbol"></i>
+                    Canchas</a>
+                <a href="/pages/equipos.html"><i class="fas fa-tools"></i> Equipos</a>
+                <a href="/pages/login.html"><i class="fas fa-user"></i> Ingresar</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>Reserva tu Cancha</h1>
+        <p>Encuentra el lugar perfecto para tu próximo partido</p>
+    </section>
+
+    <div class="sports-filter">
+        <button class="sport-btn active" data-sport="todos">
+            <i class="fas fa-th-large sport-icon"></i>
+            <span class="sport-name">Todas</span>
+        </button>
+        <button class="sport-btn" data-sport="futbol">
+            <i class="fas fa-futbol sport-icon"></i>
+            <span class="sport-name">Fútbol</span>
+        </button>
+        <button class="sport-btn" data-sport="futsal">
+            <i class="fas fa-running sport-icon"></i>
+            <span class="sport-name">Futsal</span>
+        </button>
+        <button class="sport-btn" data-sport="tennis">
+            <i class="fas fa-table-tennis sport-icon"></i>
+            <span class="sport-name">Tenis</span>
+        </button>
+        <button class="sport-btn" data-sport="basketball">
+            <i class="fas fa-basketball-ball sport-icon"></i>
+            <span class="sport-name">Básquet</span>
+        </button>
+        <button class="sport-btn" data-sport="volleyball">
+            <i class="fas fa-volleyball-ball sport-icon"></i>
+            <span class="sport-name">Vóley</span>
+        </button>
+        <button class="sport-btn" data-sport="padel">
+            <i class="fas fa-baseball-ball sport-icon"></i>
+            <span class="sport-name">Pádel</span>
+        </button>
+    </div>
+
+    <main class="container">
+        <div class="grid-header">
+            <h2 id="resultsTitle">Canchas Disponibles</h2>
+            <select style="padding: 0.5rem; border-radius: 5px; border: 1px solid #ccc;">
+                <option>Más cercanas</option>
+                <option>Menor precio</option>
+                <option>Mejor valoración</option>
+            </select>
+        </div>
+
+        <div id="courtsContainer">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Buscando canchas...</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // ==========================================
+        // VARIABLES Y CONFIG
+        // ==========================================
+        const API_URL = 'https://api.talquilo.lat';
+        let allCourts = [];
+        let filteredCourts = [];
+        let currentSport = 'todos';
+
+        // ==========================================
+        // INICIALIZACIÓN
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCourts();
+            setupFilters();
+        });
+
+        // ==========================================
+        // CARGA DE DATOS
+        // ==========================================
+        async function loadCourts() {
+            try {
+                // Fetch properties with type 'cancha'
+                const response = await fetch(`${API_URL}/api/properties/?tipo=cancha`);
+
+                if (!response.ok) throw new Error('Error al cargar canchas');
+
+                const data = await response.json();
+                allCourts = data;
+                filteredCourts = data;
+
+                displayCourts();
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('courtsContainer').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">⚠️</div>
+                        <h2>Error al cargar datos</h2>
+                        <p>Por favor verifica tu conexión e intenta de nuevo</p>
+                    </div>
+                `;
+            }
+        }
+
+        // ==========================================
+        // RENDERIZADO
+        // ==========================================
+        function displayCourts() {
+            const container = document.getElementById('courtsContainer');
+
+            if (filteredCourts.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">⚽</div>
+                        <h2>No se encontraron canchas</h2>
+                        <p>Intenta cambiar los filtros o busca en otra zona</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="courts-grid">
+                    ${filteredCourts.map(court => createCourtCard(court)).join('')}
+                </div>
+            `;
+        }
+
+        function createCourtCard(court) {
+            const image = (court.fotos && court.fotos.length > 0)
+                ? court.fotos[0]
+                : 'https://images.unsplash.com/photo-1551958219-acbc608c6377?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80'; // Default placeholder
+
+            const sportType = court.config_extra?.deporte || 'Deportivo';
+            const surface = court.config_extra?.tipo_superficie || 'Sintético';
+            const price = court.precio_hora ? `Bs ${court.precio_hora}/hora` : 'Consultar';
+
+            return `
+                <a href="/pages/detalle-propiedad.html?id=${court.id}" class="court-card">
+                    <div class="court-image" style="background-image: url('${image}')">
+                        <div class="court-price">${price}</div>
+                    </div>
+                    <div class="court-content">
+                        <div class="court-type">${sportType}</div>
+                        <h3 class="court-title">${court.titulo}</h3>
+                        <div class="court-location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            ${court.ciudad}, ${court.zona || ''}
+                        </div>
+                        <div class="court-features">
+                            <div class="feature">
+                                <i class="fas fa-layer-group"></i> ${surface}
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-users"></i> ${court.config_extra?.numero_jugadores || 'Variable'}
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-lightbulb"></i> ${court.config_extra?.iluminacion ? 'Iluminada' : 'Día'}
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            `;
+        }
+
+        // ==========================================
+        // FILTROS
+        // ==========================================
+        function setupFilters() {
+            const buttons = document.querySelectorAll('.sport-btn');
+
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // Update UI
+                    buttons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    // Filter Logic
+                    const sport = btn.dataset.sport;
+                    currentSport = sport;
+
+                    if (sport === 'todos') {
+                        filteredCourts = allCourts;
+                    } else {
+                        filteredCourts = allCourts.filter(court => {
+                            const courtSport = (court.config_extra?.deporte || '').toLowerCase();
+                            // Simple substring match for flexibility (e.g. "Futbol 7" matches "futbol")
+                            return courtSport.includes(sport);
+                        });
+                    }
+
+                    displayCourts();
+                });
+            });
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
+    <title>Registro de Inquilino - T-ALQUILO</title>
+    
+    <style>
+        :root {
+            --primary-color: #E84265;
+            --primary-dark: #C73557;
+            --primary-light: #FF5A7E;
+            --secondary-color: #2C3E50;
+            --accent-color: #3498DB;
+            --success-color: #27AE60;
+            --warning-color: #F39C12;
+            --danger-color: #E74C3C;
+            --light-bg: #F8F9FA;
+            --dark-text: #2C3E50;
+            --gray-text: #7F8C8D;
+            --border-color: #E0E6ED;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+            --shadow-md: 0 5px 20px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 40px rgba(0,0,0,0.15);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, rgba(232, 66, 101, 0.1), rgba(255, 90, 126, 0.1));
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Simple */
+        .header-simple {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            gap: 12px;
+        }
+
+        .logo-img {
+            width: 45px;
+            height: 45px;
+        }
+
+        .logo-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            letter-spacing: -1px;
+        }
+
+        .back-link {
+            color: var(--gray-text);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+        }
+
+        .back-link:hover {
+            color: var(--primary-color);
+        }
+
+        /* Main Container */
+        .main-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 1rem;
+        }
+
+        .registration-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            max-width: 1200px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Left Side - Form */
+        .form-section {
+            padding: 3rem;
+        }
+
+        .form-header {
+            margin-bottom: 2rem;
+        }
+
+        .form-title {
+            font-size: 2rem;
+            color: var(--dark-text);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-subtitle {
+            color: var(--gray-text);
+            font-size: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--dark-text);
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .required {
+            color: var(--danger-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(232, 66, 101, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--gray-text);
+            cursor: pointer;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            margin-top: 0.25rem;
+        }
+
+        .checkbox-group label {
+            font-size: 0.9rem;
+            color: var(--gray-text);
+            line-height: 1.5;
+        }
+
+        .checkbox-group a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .btn {
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-block;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(232, 66, 101, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .login-link {
+            text-align: center;
+            color: var(--gray-text);
+            margin-top: 1.5rem;
+        }
+
+        .login-link a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* Right Side - Benefits */
+        .benefits-section {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            padding: 3rem;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .benefits-title {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .benefits-list {
+            list-style: none;
+            margin-bottom: 3rem;
+        }
+
+        .benefit-item {
+            display: flex;
+            align-items: start;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .benefit-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 1.5rem;
+        }
+
+        .benefit-text h4 {
+            margin-bottom: 0.25rem;
+            font-size: 1.1rem;
+        }
+
+        .benefit-text p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        /* Alert Messages */
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: rgba(39, 174, 96, 0.1);
+            color: var(--success-color);
+            border: 1px solid var(--success-color);
+        }
+
+        .alert-danger {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--danger-color);
+            border: 1px solid var(--danger-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .registration-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .benefits-section {
+                display: none;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header-simple">
+        <div class="header-content">
+            <a href="../index.html" class="logo">
+                <svg class="logo-img" viewBox="0 0 100 100">
+                    <rect x="20" y="30" width="60" height="50" rx="10" fill="#E84265"/>
+                    <rect x="35" y="15" width="30" height="20" rx="5" fill="#E84265"/>
+                    <rect x="40" y="45" width="20" height="20" rx="3" fill="white"/>
+                </svg>
+                <span class="logo-text">T-ALQUILO</span>
+            </a>
+            <a href="../index.html" class="back-link">
+                ← Volver al inicio
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        <div class="registration-wrapper">
+            <!-- Form Section -->
+            <div class="form-section">
+                <div class="form-header">
+                    <h1 class="form-title">Crear Cuenta de Inquilino</h1>
+                    <p class="form-subtitle">Únete a miles de personas que ya encontraron su espacio ideal</p>
+                </div>
+
+                <!-- Alert Messages -->
+                <div id="alertSuccess" class="alert alert-success"></div>
+                <div id="alertError" class="alert alert-danger"></div>
+
+                <form id="registrationForm">
+                    <!-- Personal Information -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nombre <span class="required">*</span></label>
+                            <input type="text" name="nombre" class="form-control" placeholder="Juan" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Apellido <span class="required">*</span></label>
+                            <input type="text" name="apellido" class="form-control" placeholder="Pérez" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Correo Electrónico <span class="required">*</span></label>
+                        <input type="email" name="email" class="form-control" placeholder="juan@ejemplo.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Teléfono</label>
+                        <input type="tel" name="telefono" class="form-control" placeholder="+591 70000000">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Contraseña <span class="required">*</span></label>
+                            <div class="input-group">
+                                <input type="password" name="password" class="form-control" id="password" placeholder="Mínimo 8 caracteres" required>
+                                <button type="button" class="password-toggle" onclick="togglePassword('password')">👁️</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Confirmar Contraseña <span class="required">*</span></label>
+                            <div class="input-group">
+                                <input type="password" name="confirmPassword" class="form-control" id="confirmPassword" placeholder="Repetir contraseña" required>
+                                <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword')">👁️</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="terms" required>
+                        <label for="terms">
+                            Acepto los <a href="#">Términos y Condiciones</a> y la <a href="#">Política de Privacidad</a> de T-ALQUILO
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="submitBtn">Crear mi Cuenta</button>
+                </form>
+
+                <p class="login-link">
+                    ¿Ya tienes cuenta? <a href="login.html">Iniciar Sesión</a>
+                </p>
+            </div>
+
+            <!-- Benefits Section -->
+            <div class="benefits-section">
+                <h2 class="benefits-title">¿Por qué unirte a T-ALQUILO?</h2>
+                
+                <ul class="benefits-list">
+                    <li class="benefit-item">
+                        <div class="benefit-icon">🏠</div>
+                        <div class="benefit-text">
+                            <h4>Miles de Opciones</h4>
+                            <p>Accede a la mayor variedad de hospedajes, oficinas y canchas en Bolivia</p>
+                        </div>
+                    </li>
+                    <li class="benefit-item">
+                        <div class="benefit-icon">🔒</div>
+                        <div class="benefit-text">
+                            <h4>Pagos Seguros</h4>
+                            <p>Tu dinero está protegido con nuestro sistema de pagos verificado</p>
+                        </div>
+                    </li>
+                    <li class="benefit-item">
+                        <div class="benefit-icon">⭐</div>
+                        <div class="benefit-text">
+                            <h4>Reseñas Reales</h4>
+                            <p>Lee opiniones verificadas de otros inquilinos antes de reservar</p>
+                        </div>
+                    </li>
+                    <li class="benefit-item">
+                        <div class="benefit-icon">💬</div>
+                        <div class="benefit-text">
+                            <h4>Soporte 24/7</h4>
+                            <p>Estamos aquí para ayudarte en cualquier momento que lo necesites</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // ==========================================
+        // CONFIGURACIÓN
+        // ==========================================
+        const API_URL = 'https://api.talquilo.lat';
+        // Para desarrollo local, usa: const API_URL = 'http://172.15.16.89:18080';
+
+        // ==========================================
+        // FUNCIONES AUXILIARES
+        // ==========================================
+        
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function showAlert(type, message) {
+            const alertId = type === 'success' ? 'alertSuccess' : 'alertError';
+            const alertEl = document.getElementById(alertId);
+            alertEl.textContent = message;
+            alertEl.classList.add('show');
+            
+            // Ocultar la otra alerta
+            const otherAlertId = type === 'success' ? 'alertError' : 'alertSuccess';
+            document.getElementById(otherAlertId).classList.remove('show');
+            
+            // Auto-ocultar después de 5 segundos
+            setTimeout(() => {
+                alertEl.classList.remove('show');
+            }, 5000);
+        }
+
+        function validatePassword(password) {
+            if (password.length < 8) {
+                return 'La contraseña debe tener al menos 8 caracteres';
+            }
+            if (!/[A-Z]/.test(password)) {
+                return 'La contraseña debe contener al menos una letra mayúscula';
+            }
+            if (!/[0-9]/.test(password)) {
+                return 'La contraseña debe contener al menos un número';
+            }
+            return null;
+        }
+
+        // ==========================================
+        // MANEJO DEL FORMULARIO
+        // ==========================================
+        
+        document.getElementById('registrationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.textContent;
+            
+            // Obtener datos del formulario
+            const formData = new FormData(e.target);
+            const nombre = formData.get('nombre').trim();
+            const apellido = formData.get('apellido').trim();
+            const email = formData.get('email').trim();
+            const telefono = formData.get('telefono').trim();
+            const password = formData.get('password');
+            const confirmPassword = formData.get('confirmPassword');
+            
+            // Validaciones frontend
+            if (password !== confirmPassword) {
+                showAlert('error', 'Las contraseñas no coinciden');
+                return;
+            }
+            
+            const passwordError = validatePassword(password);
+            if (passwordError) {
+                showAlert('error', passwordError);
+                return;
+            }
+            
+            // Preparar datos para la API
+            const userData = {
+                full_name: `${nombre} ${apellido}`,
+                email: email,
+                password: password,
+                role: 'inquilino'
+            };
+            
+            if (telefono) {
+                userData.phone = telefono;
+            }
+            
+            // Deshabilitar botón y mostrar loading
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Registrando...';
+            
+            try {
+                const response = await fetch(`${API_URL}/api/users/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(userData)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showAlert('success', '¡Registro exitoso! Redirigiendo al login...');
+                    
+                    // Redirigir al login después de 2 segundos
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                } else {
+                    // Manejo de errores del backend
+                    let errorMessage = 'No se pudo completar el registro';
+                    
+                    if (data.detail) {
+                        if (typeof data.detail === 'string') {
+                            errorMessage = data.detail;
+                        } else if (Array.isArray(data.detail)) {
+                            errorMessage = data.detail.map(err => err.msg).join(', ');
+                        }
+                    }
+                    
+                    showAlert('error', errorMessage);
+                    
+                    // Rehabilitar botón
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = originalText;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('error', 'Error de conexión. Por favor verifica tu internet e intenta de nuevo.');
+                
+                // Rehabilitar botón
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+            }
+        });
+    </script>
+</body>
+</html>
