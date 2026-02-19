@@ -11,11 +11,12 @@ export default function ExplorarPage() {
   useEffect(() => {
     api.get('/api/properties/')
       .then(res => {
+        console.log("Datos:", res.data)
         setProperties(res.data)
         setLoading(false)
       })
       .catch(err => {
-        console.error(err)
+        console.error("Error:", err)
         setLoading(false)
       })
   }, [])
@@ -24,30 +25,19 @@ export default function ExplorarPage() {
     <div className="min-h-screen bg-[#F8F9FA]">
       <Navbar />
       <div className="max-w-7xl mx-auto px-4 py-10">
-        <header className="mb-10">
-          <h1 className="text-3xl font-black text-gray-900 tracking-tighter">Explorar Espacios</h1>
-          <p className="text-gray-500">Encuentra los mejores lugares disponibles en Bolivia</p>
-        </header>
-
+        <h1 className="text-3xl font-black mb-8">Explorar Espacios</h1>
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8">
-            {[1,2,3,4].map(i => (
-              <div key={i} className="h-80 bg-gray-200 rounded-3xl animate-pulse" />
-            ))}
+            {[1,2,3,4].map(i => <div key={i} className="h-64 bg-gray-200 animate-pulse rounded-2xl" />)}
           </div>
         ) : (
-          <>
-            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8">
-              {properties.map((prop: any) => (
-                <PropertyCard key={prop.id} property={prop} />
-              ))}
-            </div>
-            {properties.length === 0 && (
-              <div className="text-center py-20 bg-white rounded-3xl border-2 border-dashed">
-                <p className="text-gray-400 font-medium">No se encontraron propiedades aún.</p>
-              </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8">
+            {properties.length > 0 ? (
+              properties.map((p: any) => <PropertyCard key={p.id} property={p} />)
+            ) : (
+              <p className="col-span-full text-center py-20 text-gray-400">No hay propiedades registradas aún.</p>
             )}
-          </>
+          </div>
         )}
       </div>
     </div>
