@@ -4,9 +4,17 @@ import { useState } from 'react'
 export default function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false)
 
+  const [message, setMessage] = useState('')
+
+  const handleSend = () => {
+    if (!message.trim()) return
+    alert("¡Mensaje enviado puej! Te responderemos pronto.")
+    setMessage('')
+  }
+
   return (
     <div className="fixed bottom-6 left-6 z-[9999]">
-      <button 
+      <button
         onClick={() => setIsOpen(!isOpen)}
         className="w-14 h-14 bg-[#E84265] rounded-full shadow-2xl flex items-center justify-center text-white text-2xl hover:scale-110 transition-transform"
       >
@@ -24,8 +32,15 @@ export default function ChatWidget() {
             </div>
           </div>
           <div className="p-3 border-t flex gap-2">
-            <input type="text" placeholder="Escribe..." className="flex-1 text-sm outline-none" />
-            <button className="text-[#E84265] font-bold">Enviar</button>
+            <input
+              type="text"
+              placeholder="Escribe..."
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+              className="flex-1 text-sm outline-none"
+            />
+            <button onClick={handleSend} className="text-[#E84265] font-bold">Enviar</button>
           </div>
         </div>
       )}

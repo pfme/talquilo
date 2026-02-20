@@ -59,66 +59,6 @@ async def get_properties(
     properties = query.offset(skip).limit(limit).all()
     return properties
 
-@router.get("/{property_id}", response_model=PropertyResponse)
-async def get_property(property_id: str, db: Session = Depends(get_db)):
-    """Obtener detalle de propiedad"""
-    property = db.query(Property).filter(Property.id == property_id).first()
-    
-    if not property:
-        raise HTTPException(status_code=404, detail="Propiedad no encontrada")
-    
-    property.vistas += 1
-    db.commit()
-    
-    return property
-
-@router.put("/{property_id}", response_model=PropertyResponse)
-async def update_property(
-    property_id: str,
-    property_data: PropertyUpdate,
-    current_user: User = Depends(get_current_active_user),
-    db: Session = Depends(get_db)
-):
-    """Actualizar propiedad"""
-    property = db.query(Property).filter(Property.id == property_id).first()
-    
-    if not property:
-        raise HTTPException(status_code=404, detail="Propiedad no encontrada")
-    
-    if property.owner_id != current_user.id:
-        raise HTTPException(status_code=403, detail="No autorizado")
-    
-    update_data = property_data.dict(exclude_unset=True)
-    
-    for field, value in update_data.items():
-        setattr(property, field, value)
-    
-    db.commit()
-    db.refresh(property)
-    
-    return property
-
-@router.delete("/{property_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_property(
-    property_id: str,
-    current_user: User = Depends(get_current_active_user),
-    db: Session = Depends(get_db)
-):
-    """Eliminar propiedad (soft delete)"""
-    property = db.query(Property).filter(Property.id == property_id).first()
-    
-    if not property:
-        raise HTTPException(status_code=404, detail="Propiedad no encontrada")
-    
-    if property.owner_id != current_user.id:
-        raise HTTPException(status_code=403, detail="No autorizado")
-    
-    property.activo = False
-    property.estado = 'pausado'
-    db.commit()
-    
-    return None
-
 @router.get("/my-properties")
 async def get_my_properties(
     current_user: User = Depends(get_current_active_user),
@@ -139,3 +79,17 @@ async def get_my_properties(
         "fotos": p.fotos or [],
         "activo": p.activo
     } for p in properties]
+
+@router.get("/{property_id}", response_model=PropertyResponse)
+async def get_property(property_id: str, db: Session = Depends(get_db)):
+    """Obtener detalle de propiedad"""
+    property = db.query(Property).filter(Property.id == property_id).first()
+    
+    if not property:
+        raise HTTPException(status_code=404, detail="Propiedad no encontrada")
+    
+    property.vistas += 1
+    db.commit()
+    
+    return property
+

@@ -24,14 +24,16 @@ Base.metadata.create_all(bind=engine)
 PropertyBase.metadata.create_all(bind=engine)
 BookingBase.metadata.create_all(bind=engine)
 
-# --- CONFIGURACIÓN ÚNICA DE CORS ---
+# --- CONFIGURACIÓN DE CORS PARA PRODUCCIÓN ---
 origins = [
-    "http://talquilo.lat",
     "https://talquilo.lat",
-    "http://172.15.16.89:18081",  # Tu IP de Proxmox con el puerto de Next.js
-    "http://172.15.16.89:18080",
-    "http://localhost:18081",
+    "http://talquilo.lat",
+    "https://api.talquilo.lat",
+    "http://api.talquilo.lat",
     "http://localhost:3000",
+    "http://localhost:18081",
+    "http://57.128.241.127:18081",
+    "http://57.128.241.127:18080",
 ]
 
 app.add_middleware(
@@ -41,6 +43,13 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.middleware("http")
+async def log_requests(request, call_next):
+    logger.info(f"Incoming request: {request.method} {request.url}")
+    response = await call_next(request)
+    logger.info(f"Response status: {response.status_code}")
+    return response
 
 # Incluir rutas
 app.include_router(routes_users.router)

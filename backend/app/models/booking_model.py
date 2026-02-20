@@ -1,6 +1,7 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, Date, DateTime, Float, Boolean, Enum
+from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Float
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
+from sqlalchemy.dialects.postgresql import UUID # Importante para que coincida con tus otras tablas
 from app.core.database import Base
 import enum
 
@@ -14,8 +15,10 @@ class Booking(Base):
     __tablename__ = "bookings"
 
     id = Column(Integer, primary_key=True, index=True)
-    property_id = Column(Integer, ForeignKey("properties.id"), nullable=False)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    
+    # CAMBIO AQUÍ: Cambiamos Integer por UUID para que no choque con properties y users
+    property_id = Column(UUID(as_uuid=True), ForeignKey("properties.id"), nullable=False)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
     
     start_date = Column(DateTime, nullable=False)
     end_date = Column(DateTime, nullable=False)

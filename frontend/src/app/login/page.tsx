@@ -1,76 +1,92 @@
 "use client"
 import { useState } from 'react'
 import api from '@/lib/api/client'
-import { toast } from 'sonner'
+import Navbar from '@/components/layout/Navbar'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 
-export default function LoginPage() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+export default function Login() {
+  const router = useRouter()
+  const [form, setForm] = useState({ username: '', password: '' })
+  const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleLogin = async (e: any) => {
     e.preventDefault()
+    setError('')
     setLoading(true)
-    
-    try {
-      // FastAPI OAuth2 espera un x-www-form-urlencoded o FormData con 'username'
-      const params = new URLSearchParams()
-      params.append('username', email)
-      params.append('password', password)
 
-      const { data } = await api.post('/api/auth/login', params, {
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded'
-        }
-      })
-      
-      localStorage.setItem('access_token', data.access_token)
-      toast.success('¡Acceso concedido!')
-      window.location.href = '/dashboard'
-    } catch (error: any) {
-      console.error(error)
-      toast.error(error.response?.data?.detail || 'Credenciales incorrectas')
+    try {
+      const params = new URLSearchParams()
+      params.append('username', form.username)
+      params.append('password', form.password)
+      const res = await api.post('/api/auth/login', params)
+      localStorage.setItem('token', res.data.access_token)
+      router.push('/dashboard')
+    } catch (err: any) {
+      if (!err.response) {
+        setError("Error de red. No se pudo conectar con el servidor.")
+      } else {
+        const detail = err.response?.data?.detail
+        const msg = typeof detail === 'string'
+          ? detail
+          : (typeof detail === 'object' ? JSON.stringify(detail) : "Email o contraseña incorrectos puej.")
+        setError(msg)
+      }
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F8F9FA] p-4 font-sans">
-      <div className="bg-white p-10 rounded-3xl shadow-2xl w-full max-w-md border border-gray-50">
-        <h1 className="text-4xl font-black mb-2 text-center text-[#E84265] tracking-tighter">T-ALQUILO</h1>
-        <p className="text-center text-gray-400 mb-10 text-sm font-medium">Ingresa a tu cuenta</p>
-        
-        <form onSubmit={handleLogin} className="space-y-6">
-          <div className="space-y-1">
-            <label className="text-xs font-bold text-gray-400 uppercase ml-1">Email</label>
-            <input 
-              type="email" 
-              required 
-              placeholder="tu@email.com"
-              className="w-full bg-gray-50 border-2 border-transparent rounded-2xl p-4 outline-none focus:border-[#E84265] focus:bg-white transition-all"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+    <div className="min-h-screen bg-gray-50 flex flex-col">
+      <Navbar />
+      <div className="flex-1 flex items-center justify-center p-4">
+        <form onSubmit={handleLogin} className="bg-white p-12 rounded-[3.5rem] shadow-2xl w-full max-w-md border border-gray-100">
+          <h2 className="text-3xl font-black mb-2 text-center text-gray-800">Bienvenido puej ✌️</h2>
+          <p className="text-gray-400 text-center mb-10 font-medium">Ingresá tus datos para continuar</p>
+
+          {error && (
+            <div className="bg-red-50 text-red-500 p-4 rounded-2xl text-sm font-bold mb-6 text-center border border-red-100">
+              ⚠️ {error}
+            </div>
+          )}
+
+          <div className="space-y-4">
+            <input
+              className="w-full p-4 bg-gray-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-[#E84265] transition-all"
+              placeholder="Email"
+              type="email"
+              required
+              onChange={e => setForm({ ...form, username: e.target.value })}
+            />
+            <input
+              className="w-full p-4 bg-gray-50 rounded-2xl border-none outline-none focus:ring-2 focus:ring-[#E84265] transition-all"
+              type="password"
+              placeholder="Contraseña"
+              required
+              onChange={e => setForm({ ...form, password: e.target.value })}
             />
           </div>
-          <div className="space-y-1">
-            <label className="text-xs font-bold text-gray-400 uppercase ml-1">Contraseña</label>
-            <input 
-              type="password" 
-              required 
-              placeholder="••••••••"
-              className="w-full bg-gray-50 border-2 border-transparent rounded-2xl p-4 outline-none focus:border-[#E84265] focus:bg-white transition-all"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
-          <button 
-            type="submit" 
+
+          <button
             disabled={loading}
-            className="w-full bg-[#E84265] text-white font-bold py-4 rounded-2xl shadow-lg shadow-pink-200 hover:brightness-110 active:scale-[0.98] transition-all disabled:opacity-50"
+            className="w-full bg-[#E84265] text-white py-4 rounded-2xl font-bold shadow-lg shadow-pink-100 mt-8 mb-6 hover:brightness-110 active:scale-95 transition-all disabled:opacity-50"
           >
-            {loading ? 'Verificando...' : 'Iniciar Sesión'}
+            {loading ? 'Entrando...' : 'Entrar'}
           </button>
+
+          <div className="text-center">
+            <p className="text-gray-400 text-sm font-medium">
+              ¿No tenés cuenta?{' '}
+              <Link href="/register" className="text-[#E84265] font-black hover:underline">
+                Registrate aquí
+              </Link>
+            </p>
+            <p className="mt-4 text-[10px] text-gray-300">
+              API: {process.env.NEXT_PUBLIC_API_URL || 'Default (localhost:18080)'}
+            </p>
+          </div>
         </form>
       </div>
     </div>

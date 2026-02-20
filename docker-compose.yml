@@ -2,59 +2,44 @@ services:
   db:
     image: postgres:16
     container_name: talquilo_db
-    restart: always
+    restart: unless-stopped
     environment:
       POSTGRES_USER: talquilo
       POSTGRES_PASSWORD: talquilo2025
       POSTGRES_DB: talquilo_db
+    ports:
+      - "5434:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
-    networks:
-      - talquilo_net
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U talquilo -d talquilo_db"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
+      - talquilo_pgdata:/var/lib/postgresql/data
 
   backend:
     build: ./backend
     container_name: talquilo_backend
-    restart: always
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: "talquilo"
-      POSTGRES_PASSWORD: "talquilo2025"
-      POSTGRES_DB: "talquilo_db"
-      POSTGRES_HOST: "db"
-      POSTGRES_PORT: "5432"
+      POSTGRES_USER: talquilo
+      POSTGRES_PASSWORD: talquilo2025
+      POSTGRES_DB: talquilo_db
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
     depends_on:
-      db:
-        condition: service_healthy
-    volumes:
-      - ./backend:/app
-    networks:
-      - talquilo_net
+      - db
     ports:
       - "18080:8080"
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        - NEXT_PUBLIC_API_URL=https://api.talquilo.lat
     container_name: talquilo_frontend
-    restart: always
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
+    restart: unless-stopped
     environment:
-      - NEXT_PUBLIC_API_URL=http://172.15.16.89:18080
-      - WATCHPACK_POLLING=true
-    networks:
-      - talquilo_net
+      NEXT_PUBLIC_API_URL: https://api.talquilo.lat
     ports:
       - "18081:3000"
+    depends_on:
+      - backend
 
 volumes:
-  pgdata:
-
-networks:
-  talquilo_net:
-    driver: bridge
+  talquilo_pgdata:
