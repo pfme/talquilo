@@ -48,7 +48,7 @@ export default function LandingPage() {
             <h1 className="text-5xl md:text-7xl font-black text-white mb-6 tracking-tighter leading-tight drop-shadow-2xl">
               Encuentra tu Espacio Perfecto <br /> en Bolivia
             </h1>
-            <p className="text-xl md:text-2xl text-white/90 font-medium mb-10 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-xl md:text-2xl text-white/90 font-medium mb-6 max-w-2xl mx-auto leading-relaxed">
               Hospedaje, oficinas, canchas deportivas y más. <br /> Todo en un solo lugar.
             </p>
 
@@ -66,7 +66,7 @@ export default function LandingPage() {
         </section>
 
         {/* SEARCH BOX */}
-        <section className="max-w-6xl mx-auto px-6 -mt-32 relative z-20">
+        <section className="max-w-6xl mx-auto px-6 -mt-16 relative z-20">
           <div className="bg-white rounded-[40px] shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] p-10 border border-gray-100 animate-in fade-in zoom-in-95 duration-700 delay-300">
             {/* TABS */}
             <div className="flex gap-8 mb-10 border-b border-gray-50 overflow-x-auto scrollbar-hide">
